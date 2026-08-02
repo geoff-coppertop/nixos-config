@@ -4,11 +4,14 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## What This Repository Does
 
-A NixOS flake managing **four** machines declaratively — disk layout, OS, hardware, secrets, home-manager user environments, homelab services, and backup policy. Everything is committed; nothing is configured by hand after install.
+A NixOS flake managing **five** machines declaratively — disk layout, OS,
+hardware, secrets, home-manager user environments, homelab services, and backup
+policy. Everything is committed; nothing is configured by hand after install.
 
 | Machine | Type | Arch | Host doc |
 | --- | --- | --- | --- |
 | `enterprise-d` | Framework laptop, full GNOME desktop | `x86_64-linux` | `hosts/enterprise-d/README.md` |
+| `stargazer` | Gaming/sim desktop, NVIDIA, VR | `x86_64-linux` | `hosts/stargazer/README.md` |
 | `reliant` | Gigabyte Brix mini PC, headless homelab server | `x86_64-linux` | `hosts/reliant/README.md` |
 | `holodeck-01` | NixOS on WSL2, headless | `x86_64-linux` | `hosts/holodeck-01/README.md` |
 | `excelsior` | HP EliteDesk 800 G2 Mini headless game server | `x86_64-linux` | `hosts/excelsior/README.md` |
