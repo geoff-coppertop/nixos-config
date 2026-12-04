@@ -118,7 +118,6 @@ in {
         favorite-apps = [
           "org.gnome.Nautilus.desktop"
           "firefox.desktop"
-          "Mailspring.desktop"
           "signal.desktop"
           "code.desktop"
           "com.mitchellh.ghostty.desktop"

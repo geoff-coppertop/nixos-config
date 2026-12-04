@@ -29,7 +29,6 @@
     bitwarden-desktop
     discord
     google-chrome
-    mailspring
     edgetx
     moonlight-qt
     # -Werror stripped: see docs/desktop.md § Known Gotchas.
