@@ -45,6 +45,7 @@ appear only for users who choose them.
 | `users/thomasga/easyeffects.nix` | EasyEffects EQ for the Framework 13 speakers |
 | `users/thomasga/orca-slicer.nix` | OrcaSlicer, the 3D-print slicer GUI |
 | `users/thomasga/bambu-studio.nix` | Bambu Studio, the 3D-print slicer GUI, from nixpkgs |
+| `users/thomasga/kicad.nix` | KiCad, the EDA suite, from nixpkgs |
 | `users/thomasga/onlyoffice.nix` | ONLYOFFICE Desktop Editors, default for OOXML/legacy MS/ODF files |
 
 ## Theme, Background, And Desktop Preferences
