@@ -19,6 +19,7 @@
     ./connect-iq.nix
     ./shell.nix
     ./drawio.nix
+    ./kicad.nix
     ./orca-slicer.nix
     ./bambu-studio.nix
     ./onlyoffice.nix
