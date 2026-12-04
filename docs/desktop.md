@@ -47,6 +47,7 @@ appear only for users who choose them.
 | `users/thomasga/bambu-studio.nix` | Bambu Studio, the 3D-print slicer GUI, from nixpkgs |
 | `users/thomasga/kicad.nix` | KiCad, the EDA suite, from nixpkgs |
 | `users/thomasga/onlyoffice.nix` | ONLYOFFICE Desktop Editors, default for OOXML/legacy MS/ODF files |
+| `users/thomasga/expresslrs-configurator.nix` | ExpressLRS Configurator from nixpkgs; USB access is `custom.expresslrs` ([docs/workstation.md](workstation.md#expresslrs-usb-flashing-udev)) |
 
 ## Theme, Background, And Desktop Preferences
 
