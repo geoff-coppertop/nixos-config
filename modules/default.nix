@@ -30,6 +30,7 @@
     ./nix-gc.nix
     ./secure-boot.nix
     ./snapper.nix
+    ./support-fins.nix
     ./tpm-luks.nix
     ./traefik.nix
     ./users.nix

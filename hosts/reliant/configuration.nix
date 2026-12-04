@@ -222,6 +222,12 @@ in {
       };
     };
 
+    # Static client-side web app; no state to back up.
+    supportFins = {
+      enable = true;
+      subdomain = "3d-fins";
+    };
+
     adsb = {
       enable = true;
       # Same physical home-address coordinates as defiant's — location data
@@ -370,7 +376,7 @@ in {
       # respectively), defined by hand below.
       # "ad" (lldap's own admin UI) and "auth" (Authelia's own portal) are
       # self-registered by custom.lldap/custom.authelia below.
-      subdomains = ["home" "dns1" "dns2" "dcs" "dcs-control" "jellyfin" "rip" "library" "adsb" "zigbee" "bambuddy" "ad" "auth"];
+      subdomains = ["home" "dns1" "dns2" "dcs" "dcs-control" "jellyfin" "rip" "library" "adsb" "zigbee" "bambuddy" "ad" "auth" "3d-fins"];
       # Renamed from the module default "dns", carried from defiant — dns1
       # (this host) and dns2 (excelsior) pair the two AdGuard instances.
       adminSubdomain = "dns1";

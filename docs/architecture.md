@@ -321,6 +321,7 @@ shared config. See [docs/homelab-network.md](homelab-network.md).
 | `custom.adsb` | dump1090 ADS-B receiver |
 | `custom.bambuddy` | Bambuddy Bambu Lab printer management (`pkgs/bambuddy.nix`) as a native systemd service; `virtualPrinter.openFirewall` opens the LAN printer-protocol ports on `virtualPrinter.bindIp` alone, and asserts on AdGuard Home's 3000 |
 | `custom.bambuddy.slicerSidecar` | Server-side slicing sidecar for Bambuddy — the prebuilt amd64-only `orca-slicer-api` OCI image under podman, loopback-only, on by default with the parent; `bambuStudio` is a second, off-by-default sidecar |
+| `custom.supportFins` | Support Fins static web app (`pkgs/support-fins.nix`, pinned to a gittrahan/support-fins commit) served by nginx on loopback behind Traefik; `subdomain` must also be added to `custom.dns.subdomains` |
 | `custom.lldap` | lldap directory server — LDAP backend for Authelia SSO, with declarative user/group reconciliation via upstream's `bootstrap.sh` (`custom.lldap.bootstrap`) |
 | `custom.authelia` | Authelia forward-auth SSO portal, backed by `custom.lldap`; `protectedSubdomains` drives both its own `access_control` and which routes are expected to carry the `authelia@file` Traefik middleware |
 

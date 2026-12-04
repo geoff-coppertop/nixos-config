@@ -126,6 +126,7 @@ Rule](../../docs/architecture.md#placement-rule)).
 | 8082 | tcp | Zigbee2MQTT frontend, `custom.zigbee` (hardcoded in `modules/zigbee.nix`) | Firewall closed; Traefik at `zigbee.coppertop.ca` |
 | 8083 | tcp | Homepage dashboard, `custom.homepage` — moved off its upstream default (8082, Zigbee2MQTT's) after a live collision, see Known Gotchas | 127.0.0.1 only; Traefik at the apex, `coppertop.ca` |
 | 8123 | tcp | Home Assistant frontend, `custom.home-assistant` (HA's own default; the module's Traefik route hardcodes it) | Opened to `192.168.20.0/24` only by `firewall.extraCommands`; everything else goes through Traefik at `home.coppertop.ca` |
+| 8731 | tcp | nginx serving Support Fins' static files, `custom.supportFins.port` | 127.0.0.1 only; Traefik at `3d-fins.coppertop.ca` |
 | 9091 | tcp | Authelia, `custom.authelia.port` (upstream default) | 127.0.0.1 only; Traefik at `auth.coppertop.ca`, and the `authelia@file` forward-auth middleware's own callback target |
 | 17170 | tcp | lldap web UI/GraphQL API, `custom.lldap.httpPort` (upstream default) | 127.0.0.1 only; Traefik at `ad.coppertop.ca` |
 | 30001–30005, 30104 | tcp | dump1090's raw/Beast/SBS feed listeners, `custom.adsb` (it runs dump1090 with `--net`, so these are dump1090's own defaults) | Bound `0.0.0.0`, firewall closed |

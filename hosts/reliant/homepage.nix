@@ -80,6 +80,12 @@ _: {
               description = "Print monitoring and slicing";
             };
           }
+          {
+            "Support Fins" = {
+              href = "https://3d-fins.coppertop.ca";
+              description = "Breakaway support fins for STL exports";
+            };
+          }
         ];
       }
       {
