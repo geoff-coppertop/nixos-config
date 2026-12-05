@@ -16,6 +16,8 @@ top — theme, wallpaper, which optional apps they install — are
 | File | Provides |
 | --- | --- |
 | `profiles/desktop/gnome.nix` | GNOME, GDM, system-wide dconf, and pruning of unwanted default applications — active only when `custom.desktop.environment = "gnome"` (declared in `modules/desktop.nix`) |
+| `profiles/desktop/hyprland.nix` | Hyprland under UWSM, plus what GNOME's module used to provide (Bluetooth, blueman, udisks2, gnome-keyring) — active only when `custom.desktop.environment = "hyprland"` |
+| `profiles/desktop/greetd.nix` | greetd with the tuigreet text greeter, same gate. The greetd PAM service substacks `login`, so fingerprint login comes from `login.fprintAuth` in `modules/framework.nix`, and the keyring PAM entries from `gnome-keyring` |
 | `profiles/desktop/printing.nix` | CUPS printing — DE-independent, always on |
 | `profiles/desktop/audio.nix` | pipewire with ALSA/Pulse compatibility and rtkit |
 | `profiles/desktop/power.nix` | logind idle/suspend policy, UPower critical-battery hibernate, AC and remote-session detection |

@@ -11,6 +11,7 @@
     ./ghostty.nix
     ./desktop-common.nix
     ./gnome.nix
+    ./hyprland
     ./ssh.nix
     ./ssh-key.nix
     ./vscode.nix

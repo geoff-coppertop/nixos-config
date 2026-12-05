@@ -270,6 +270,7 @@ The greeter's own compositor cannot report idle — the GDM dconf profile sets `
 | `hosts/enterprise-d/power.nix` | logind lid/key actions, `IdleAction`, RTC wakeup kernel param, `hibernate-trigger` system-sleep hook (arms RTC wakealarm, decides hibernate on resume, logging), a preflight on `hibernate-trigger-hibernate` that diagnoses (and, for a known `memfd_secret()` cause, auto-remediates) a kernel-level hibernate block before every attempt, `hibernate-trigger-fallback` (re-suspends on a failed hibernate so the RTC cycle retries instead of draining awake), build-time assertions that `resumeDevice` matches a configured swap device |
 | `profiles/desktop/power.nix` | UPower critical-battery hibernate; `idle-hint` user service (swayidle sets logind `IdleHint` on `ext-idle-notify-v1` compositors, skipped on GNOME/gdm, start-limited so an unsupported compositor fails visibly); `greeter-idle-hint` system timer (marks an active greeter-class session idle so the login screen can suspend); `logind-idle-inhibitor` user service (blocks logind `IdleAction` only while on AC, skipped for gdm); `remote-session-idle-inhibitor` (SSH counts as activity) and the `battery-idle-suspend` watchdog (forces `suspend -i` on battery past 5 min idle, overriding application inhibitors, via a root polkit grant; skips when a remote session is active); shared Mains-only AC-detection and remote-session helpers |
 | `users/thomasga/gnome.nix` | GNOME-side dconf only: screen blank at 4 min (which is also when Mutter sets logind `IdleHint` — the suspend chain's trigger), lock on blank, gsd-power disabled from sleeping the system |
+| `users/thomasga/hyprland/lock.nix` | The Hyprland equivalent: hypridle locks at 240 s and powers the display off at 245 s, and locks before sleep. It does not set `IdleHint` — the `idle-hint` swayidle unit does, so keep the two 240 s timeouts in step |
 
 ### Why a self-owned RTC trigger instead of `suspend-then-hibernate`
 
@@ -378,7 +379,7 @@ Suspend/hibernate policy lives entirely at the systemd/logind/UPower layer, so i
 
 Requirements for a replacement DE:
 
-1. Its session must reach `graphical-session.target` in the systemd user manager (GNOME and COSMIC do; Hyprland needs its uwsm/systemd session variant), so the `idle-hint` and `logind-idle-inhibitor` services start.
+1. Its session must reach `graphical-session.target` in the systemd user manager (GNOME and COSMIC do; Hyprland does through UWSM, `programs.hyprland.withUWSM`), so the `idle-hint` and `logind-idle-inhibitor` services start.
 2. Its own power manager must be told not to sleep the system, so it never races logind — the GNOME equivalent is the `sleep-inactive-*` keys in `users/thomasga/gnome.nix`.
 3. Screen blank/lock timing stays a per-DE concern; only the `IdleHint` timing (240 s) needs to be kept consistent.
 
