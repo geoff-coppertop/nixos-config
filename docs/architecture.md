@@ -212,7 +212,6 @@ The machines currently in this repo are listed in the [root README](../README.md
 | `flake.nix` | Single entry point: inputs, dev shell, checks, apps, `nixosConfigurations`, `homeConfigurations` |
 | `hosts/enterprise-d/` | Framework laptop: hardware scan, disko disk layout, power/hibernate policy |
 | `hosts/stargazer/` | Gaming/sim desktop: NVIDIA, two-disk disko layout, VR and game-streaming modules |
-| `hosts/holodeck-01/` | NixOS-WSL instance |
 | `hosts/excelsior/` | Headless x86_64 game server: DCS World dedicated server + DCS-SRS, second independent DNS instance |
 | `hosts/reliant/` | Gigabyte Brix mini PC: homelab server — DNS, Traefik, Home Assistant, the radio/appliance stack (Zigbee, Z-Wave, Matter, MQTT, ADS-B), and Bambuddy 3D-printer management |
 | `profiles/common/` | Baseline every host gets: nix settings/GC, `system.autoUpgrade`, timezone/locale, kernel, fonts; plus network discovery (avahi/mDNS), the agenix identity path, SSH known-hosts rendering |
@@ -365,7 +364,6 @@ another container.
 | `disko` | Declarative disk partitioning |
 | `agenix` | Encrypted secrets in git |
 | `lanzaboote` (v1.0.0) | Secure Boot |
-| `nixos-wsl` | NixOS on WSL2 (`holodeck-01`) |
 | `nix-vscode-extensions` | Overlay populating `pkgs.vscode-extensions.*` |
 | `pre-commit` | Lint checks in the dev shell |
 | `dotfiles` | Non-flake pin of the shared fish/git dotfiles repo — see [docs/users.md](users.md#pattern-1-shared-look-and-feel-via-dotfiles) |

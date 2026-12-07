@@ -210,12 +210,12 @@ another's data.
 | --- | --- | --- | --- |
 | `secrets/backup-svc/nas-smb-credentials.age` | `backup-svc` → `Backups` | The shared/appliance backup jobs (`hass`, `zigbee2mqtt`, `zwave-js`, `adguardhome`, `dcs-server`, `factorio`) — `reliant`'s and `excelsior`'s `custom.backups.nas.credentialsFile` | `reliant`, `excelsior`, `offlineAdmin` |
 | `secrets/media-svc/nas-smb-credentials.age` | `media-svc` → `Media` | `excelsior`'s `/mnt/media` Jellyfin library mount (`hosts/excelsior/media.nix`) | `excelsior`, `offlineAdmin` |
-| `secrets/thomasga/nas-smb-credentials.age` | the user's own personal login → `Personal-Drive` | `enterprise-d`'s `custom.networkDrives.users.thomasga` desktop mount, **and** the `thomasga` home-directory backup job on every host that runs it, via the per-entry NAS override on `custom.backups.users.thomasga` | `enterprise-d`, `reliant`, `excelsior`, `holodeck-01`, `offlineAdmin` |
+| `secrets/thomasga/nas-smb-credentials.age` | the user's own personal login → `Personal-Drive` | `enterprise-d`'s `custom.networkDrives.users.thomasga` desktop mount, **and** the `thomasga` home-directory backup job on every host that runs it, via the per-entry NAS override on `custom.backups.users.thomasga` | `enterprise-d`, `reliant`, `excelsior`, `stargazer`, `offlineAdmin` |
 
 `backup-svc` is shared across `reliant` and `excelsior` on purpose: the restic
 repository path embeds the hostname (`<mountPoint>/<job>/<hostname>`), so the
 two hosts do not collide, and a per-host SMB account would buy nothing the
-NAS-side share ACL does not already give. `enterprise-d` and `holodeck-01` are
+NAS-side share ACL does not already give. `enterprise-d` and `stargazer` are
 not recipients — neither runs any shared/appliance backup job, only
 `thomasga`, which stays on the personal login. Split a new `*-svc` account out
 only when a new *purpose* needs a different share, the way `media-svc` did.
@@ -548,7 +548,7 @@ Two consumers read it:
   a user is enrolled on a machine, they can log in from it to every other machine
   that declares them.
 
-`excelsior` and `reliant` are pinned; `enterprise-d` and `holodeck-01` are still `null` pending the out-of-band verification below, so clients prompt on first connect to those two. That is expected, not a fault.
+`excelsior` and `reliant` are pinned; `enterprise-d` and `stargazer` are still `null` pending the out-of-band verification below, so clients prompt on first connect to those two. That is expected, not a fault.
 
 > **Note:** `modules/ssh-known-hosts.nix` was missing from `modules/default.nix`
 > until it was added alongside `tools/check_orphan_nix.py`. It had never been

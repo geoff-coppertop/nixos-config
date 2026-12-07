@@ -10,18 +10,6 @@
       thomasga = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHsT6ghTWV7g27f97zFGPOqvRnnVBocLvL8BCD0QGxVG thomasga@enterprise-d";
     };
   };
-  holodeck-01 = {
-    aliases = ["holodeck-01"];
-    # mDNS name. holodeck-01 is a WSL instance: this is the correct .local
-    # name, but WSL2's NAT means it may not be reachable from other hosts —
-    # it's normally rebuilt locally inside the distro rather than over SSH.
-    hostName = "holodeck-01.local";
-    publicKey = null;
-    user = "thomasga";
-    userPublicKeys = {
-      thomasga = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKLdwIYeJFENvp95oViLvszT3v4/EK8dF5AIgCjDE+eT thomasga@holodeck-01";
-    };
-  };
   excelsior = {
     aliases = ["excelsior" "excelsior.local"];
     # mDNS name (avahi publish is enabled in profiles/common/networking.nix);

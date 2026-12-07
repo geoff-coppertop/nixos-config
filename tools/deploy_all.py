@@ -46,9 +46,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import ci_log, die, nix_eval_json, repo_root
 
 # Hosts with no SSH-reachable remote path, deployed by hand on the machine
-# itself. holodeck-01 is a WSL distro: it has no mDNS name and no sshd, which
-# is why docs/operations.md gives it no `--target-host` invocation either.
-LOCAL_ONLY = {"holodeck-01"}
+# itself. Currently empty — the one WSL distro that needed this
+# (holodeck-01, no mDNS name and no sshd) has been decommissioned.
+LOCAL_ONLY: set[str] = set()
 
 # Matches the per-host table in docs/operations.md.
 REMOTE_USER = "thomasga"

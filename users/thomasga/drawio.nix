@@ -9,6 +9,7 @@
   # home-manager doesn't compile it into mime.cache, so the *.drawio glob
   # registration below is inert until update-mime-database runs against it.
   home.activation.drawioMimeDatabase = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    $DRY_RUN_CMD mkdir -p "$HOME/.local/share/mime/packages"
     $DRY_RUN_CMD ${pkgs.shared-mime-info}/bin/update-mime-database $VERBOSE_ARG "$HOME/.local/share/mime"
   '';
 
