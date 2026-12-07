@@ -46,7 +46,7 @@ in {
       };
 
       users = {
-        # Consistency with the rest of the fleet (enterprise-d, holodeck-01,
+        # Consistency with the rest of the fleet (enterprise-d, stargazer,
         # reliant all back up thomasga's home dir), even though this is a
         # headless server thomasga rarely touches directly. Reuses the
         # existing shared thomasga/restic-password secret rather than
