@@ -206,7 +206,7 @@ Everything else — schedule, retention, password file, path canonicalisation �
 is unchanged and still host-wide.
 
 On a host where the personal home-directory job is the *only* backup job
-(`enterprise-d`, `holodeck-01`), no override is needed: set the host-wide `nas`
+(`enterprise-d`, `stargazer`), no override is needed: set the host-wide `nas`
 block to the personal credential and `nas.shares.personalBackups` directly
 (same caveat about the exact share value applies there too).
 
@@ -267,7 +267,7 @@ sudo systemctl start nas-backup-thomasga.service
 journalctl -u nas-backup-thomasga.service
 
 # List restic snapshots on the NAS — thomasga always mounts
-# Personal-Drive/backups (host-wide on enterprise-d/holodeck-01, an override
+# Personal-Drive/backups (host-wide on enterprise-d/stargazer, an override
 # on reliant/excelsior) at /mnt/nas-personal-backups, never /mnt/nas-backups
 sudo restic --repo /mnt/nas-personal-backups/thomasga/<hostname> snapshots
 
