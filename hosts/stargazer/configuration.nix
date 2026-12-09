@@ -1,6 +1,7 @@
-_: let
+{pkgs, ...}: let
   nas = import ../../lib/nas.nix;
   thomasga = import ../../users/thomasga/account.nix;
+  circle-plymouth = import ./circle-plymouth.nix {inherit pkgs;};
 in {
   imports = [
     ./hardware.nix
@@ -59,6 +60,22 @@ in {
     secureBoot.enable = true;
     snapper.enable = true;
     tpmLuks.enable = true;
+  };
+
+  boot = {
+    plymouth = {
+      enable = true;
+      theme = "circle";
+      themePackages = [circle-plymouth];
+    };
+    # Keep boot log lines from printing over the splash.
+    consoleLogLevel = 3;
+    kernelParams = [
+      "quiet"
+      "splash"
+      "udev.log_priority=3"
+      "rd.systemd.show_status=auto"
+    ];
   };
 
   # The games disk's `initrdUnlock = false` (disko.nix) adds no unlock at all,
