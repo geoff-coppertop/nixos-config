@@ -81,5 +81,19 @@ in {
       name = "GVim";
       noDisplay = true;
     };
+    # Unused settings panes (single xkb layout, no media server) and a duplicate
+    # System Monitor entry.
+    "org.freedesktop.IBus.Setup" = {
+      name = "IBus Preferences";
+      noDisplay = true;
+    };
+    rygel-preferences = {
+      name = "Rygel Preferences";
+      noDisplay = true;
+    };
+    gnome-system-monitor-kde = {
+      name = "GNOME System Monitor";
+      noDisplay = true;
+    };
   };
 }

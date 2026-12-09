@@ -110,7 +110,9 @@ in {
         folder-children = [
           "Engineering"
           "Games"
+          "Internet"
           "Media"
+          "Office"
           "System"
         ];
       };
@@ -119,13 +121,43 @@ in {
       "org/gnome/desktop/app-folders/folders/Engineering" = {
         name = "Engineering";
         translate = false;
-        apps = ["onshape.desktop" "com.bambulab.BambuStudio.desktop" "qgroundcontrol.desktop" "companion211.desktop" "simulator211.desktop"];
+        apps = [
+          "onshape.desktop"
+          "com.bambulab.BambuStudio.desktop"
+          "BambuStudio.desktop"
+          "com.orcaslicer.OrcaSlicer.desktop"
+          "qgroundcontrol.desktop"
+          "companion211.desktop"
+          "simulator211.desktop"
+          "org.kicad.kicad.desktop"
+          "org.kicad.eeschema.desktop"
+          "org.kicad.pcbnew.desktop"
+          "org.kicad.gerbview.desktop"
+          "org.kicad.bitmap2component.desktop"
+          "org.kicad.pcbcalculator.desktop"
+        ];
       };
       "org/gnome/desktop/app-folders/folders/Games" = {
         name = "Games";
         translate = false;
-        apps = ["steam.desktop" "com.moonlight_stream.Moonlight.desktop" "alvr.desktop"];
+        apps = [
+          "steam.desktop"
+          "com.moonlight_stream.Moonlight.desktop"
+          "alvr.desktop"
+          "io.github.wivrn.wivrn.desktop"
+          "valve-vrmonitor.desktop"
+          "dev.lizardbyte.app.Sunshine.desktop"
+          "net.lutris.Lutris.desktop"
+          "protonup-qt.desktop"
+          "protontricks.desktop"
+          "winetricks.desktop"
+        ];
         categories = ["Game"];
+      };
+      "org/gnome/desktop/app-folders/folders/Internet" = {
+        name = "Internet";
+        translate = false;
+        apps = ["google-chrome.desktop" "discord.desktop"];
       };
       "org/gnome/desktop/app-folders/folders/Media" = {
         name = "Media";
@@ -134,6 +166,17 @@ in {
           "org.gnome.Loupe.desktop"
           "org.gnome.Showtime.desktop"
           "org.gnome.Snapshot.desktop"
+          "com.github.wwmm.easyeffects.desktop"
+        ];
+      };
+      "org/gnome/desktop/app-folders/folders/Office" = {
+        name = "Office";
+        translate = false;
+        apps = [
+          "md.obsidian.Obsidian.desktop"
+          "onlyoffice-desktopeditors.desktop"
+          "drawio.desktop"
+          "excalidraw.desktop"
         ];
       };
       "org/gnome/desktop/app-folders/folders/System" = {
@@ -154,6 +197,8 @@ in {
           "org.gnome.seahorse.Application.desktop"
           "org.gnome.Papers.desktop"
           "btop.desktop"
+          "nvidia-settings.desktop"
+          "org.gnome.ColorProfileViewer.desktop"
         ];
       };
 

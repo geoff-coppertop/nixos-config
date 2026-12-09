@@ -87,6 +87,8 @@ examples.
 System-wide dark mode is `custom.appearance.darkMode`, defined in
 `users/common/appearance.nix`.
 
+App-grid folders (Engineering, Games, Internet, Media, Office, System) are listed by `.desktop` ID in `users/thomasga/gnome.nix`; a new GUI app gets added to one there, and an unwanted launcher entry is hidden with a `noDisplay` override in `users/thomasga/desktop-common.nix`. GNOME supports only one level of folders, and IDs not installed on a host are ignored, so one list serves every host.
+
 ## draw.io And Obsidian
 
 `users/thomasga/drawio.nix` installs `pkgs.drawio` (the standalone draw.io
