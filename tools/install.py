@@ -24,6 +24,7 @@ WSL was never validated, and that usage is expected to wind down, so it's
 deferred indefinitely rather than carried forward here.
 """
 
+import json
 import os
 import re
 import shutil
@@ -146,11 +147,30 @@ def _require_cmds_sdcard() -> None:
             _die(f"'{cmd}' not found. Run via: nix run .#install")
 
 
+def _disko_disk_count(disko_path: Path) -> int:
+    """How many `disk.*` entries this host's disko.nix declares.
+
+    disko.nix takes its disk device paths as an ordered list (`disks ? [...]`,
+    consumed via `builtins.elemAt disks N`), so a host with two physical
+    disks (e.g. stargazer: root + a separate games library) needs two
+    `--arg disks` entries, not one. Calling the file with `{}` resolves its
+    own default `disks` list — none of its real device paths need to exist
+    for this, it's pure attribute-name counting.
+    """
+    expr = f'builtins.length (builtins.attrNames (import "{disko_path}" {{}}).disko.devices.disk)'
+    result = subprocess.run(
+        ["nix", "eval", "--impure", "--json", "--expr", expr],
+        capture_output=True, text=True, check=True,
+    )
+    return json.loads(result.stdout)
+
+
 def _disko_flow(machine: str, active_repo: Path, in_repo: bool) -> None:
     _require_cmds_disko()
 
     repo_target = Path("/mnt/etc/nixos/nixos-config")
     key_filename = "nixos-config.age"
+    disko_path = active_repo / "hosts" / machine / "disko.nix"
 
     run(["lsblk", "-d", "-o", "NAME,SIZE,MODEL,TRAN"])
     print()
@@ -164,7 +184,7 @@ def _disko_flow(machine: str, active_repo: Path, in_repo: bool) -> None:
     # 1 GiB is comfortably below any real install target and comfortably
     # above a phantom/legacy device's size.
     min_disk_bytes = 1024**3
-    detected_disk = None
+    detected_disks = []
     for line in result.stdout.splitlines():
         parts = line.split()
         if len(parts) >= 3 and parts[1] == "disk":
@@ -173,12 +193,17 @@ def _disko_flow(machine: str, active_repo: Path, in_repo: bool) -> None:
             except ValueError:
                 continue
             if size >= min_disk_bytes:
-                detected_disk = f"/dev/{parts[0]}"
-                break
+                detected_disks.append(f"/dev/{parts[0]}")
 
-    target_disk = prompt("Target disk device", detected_disk)
-    if not Path(target_disk).is_block_device():
-        _die(f"{target_disk} is not a block device.")
+    disk_count = _disko_disk_count(disko_path)
+    target_disks = []
+    for i in range(disk_count):
+        default = detected_disks[i] if i < len(detected_disks) else None
+        label = "Target disk device" if disk_count == 1 else f"Disk {i + 1} device"
+        chosen = prompt(label, default)
+        if not Path(chosen).is_block_device():
+            _die(f"{chosen} is not a block device.")
+        target_disks.append(chosen)
 
     luks_passphrase = prompt_secret("LUKS passphrase")
 
@@ -247,10 +272,11 @@ def _disko_flow(machine: str, active_repo: Path, in_repo: bool) -> None:
 
         print()
         print("=== Provisioning disks ===")
+        disks_arg = "[ " + " ".join(f'"{d}"' for d in target_disks) + " ]"
         run_sudo([
             "nix", "run", "github:nix-community/disko", "--",
             "--mode", "destroy,format,mount",
-            "--arg", "disks", f'[ "{target_disk}" ]',
+            "--arg", "disks", disks_arg,
             str(active_repo / "hosts" / machine / "disko.nix"),
         ], extra_env={"NIX_CONFIG": NIX_CONFIG})
 
