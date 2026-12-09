@@ -1,0 +1,55 @@
+Find each frame's pose without vrcompositor's symbols
+
+Symptom: latency ramps ~1 s/s to ~1.1 s and drops, "Desync detected", blur.
+Cause: the layer finds the pose via CRenderThread::Update* symbols, which
+SteamVR 2.18.4 and 2.19.7 strip (`grep -c _ZN13CRenderThread6UpdateEv vrcompositor`
+prints 0); it sends a zero pose and GetBestPoseMatch picks a random one of
+the last 360. Fix: scan the whole stack; newest pose until one is found.
+If blur returns, log GetBestPoseMatch's input: all zeros = scan failing.
+
+diff --git a/alvr/server_openvr/cpp/alvr_server/PoseHistory.cpp b/alvr/server_openvr/cpp/alvr_server/PoseHistory.cpp
+index 70cd5ec..4e98867 100644
+--- a/alvr/server_openvr/cpp/alvr_server/PoseHistory.cpp
++++ b/alvr/server_openvr/cpp/alvr_server/PoseHistory.cpp
+@@ -42,6 +42,9 @@ void PoseHistory::OnPoseUpdated(uint64_t targetTimestampNs, FfiDeviceMotion moti
+ std::optional<PoseHistory::TrackingHistoryFrame>
+ PoseHistory::GetBestPoseMatch(const vr::HmdMatrix34_t& pose) const {
+     std::unique_lock<std::mutex> lock(m_mutex);
++    if (!m_poseBuffer.empty() && pose.m[0][0] == 0 && pose.m[1][1] == 0 && pose.m[2][2] == 0)
++        return m_poseBuffer.back();
++
+     float minDiff = 100000;
+     auto minIt = m_poseBuffer.begin();
+     for (auto it = m_poseBuffer.begin(); it != m_poseBuffer.end(); ++it) {
+diff --git a/alvr/vulkan_layer/util/pose.cpp b/alvr/vulkan_layer/util/pose.cpp
+index 3d83d21..da0be14 100644
+--- a/alvr/vulkan_layer/util/pose.cpp
++++ b/alvr/vulkan_layer/util/pose.cpp
+@@ -76,8 +76,12 @@ const TrackedDevicePose_t & find_pose_in_call_stack()
+   unw_getcontext(&ctx);
+   unw_cursor_t cursor;
+   unw_init_local(&cursor, &ctx);
++  unw_word_t stack_bottom, stack_top;
++  unw_get_reg(&cursor, UNW_REG_SP, &stack_bottom);
++  stack_top = stack_bottom;
+   while (unw_step(&cursor) > 0)
+   {
++    unw_get_reg(&cursor, UNW_REG_SP, &stack_top);
+     char name[1024];
+     unw_word_t off;
+     unw_get_proc_name(&cursor, name, sizeof(name), &off);
+@@ -99,5 +103,14 @@ const TrackedDevicePose_t & find_pose_in_call_stack()
+       return notfound;
+     }
+   }
++  for (uintptr_t addr = stack_bottom; addr + sizeof(TrackedDevicePose_t) <= stack_top; addr += 4)
++  {
++    TrackedDevicePose_t * p = (TrackedDevicePose_t *) addr;
++    if (check_pose(*p))
++    {
++      res = p;
++      return *p;
++    }
++  }
+   return notfound;
+ }

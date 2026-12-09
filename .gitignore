@@ -12,6 +12,7 @@ secrets/**/keys.txt
 secrets/**/*.agekey
 
 *.patch
+!pkgs/*.patch
 
 # nix build output symlinks
 result

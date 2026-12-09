@@ -37,14 +37,9 @@ sudo systemd-cryptenroll /dev/disk/by-partlabel/disk-main-root   --tpm2-device=a
 sudo systemd-cryptenroll /dev/disk/by-partlabel/disk-games-games --tpm2-device=auto --tpm2-pcrs=0,1,3,7
 ```
 
-(disko names partitions `<disk-type>-<disk-name>-<partition-name>`.)
-
 Reboot; both should unlock with no prompt (root in initrd, the games disk in stage 2). The install passphrase stays as the fallback. If the board has no usable TPM2, drop `custom.tpmLuks.enable` and unlock root by passphrase.
 
-Secure Boot (`custom.secureBoot.enable`, lanzaboote) — the installer generates
-keys under `/etc/secureboot`; finish enrolment per
-[docs/provisioning.md § Step 6](../../docs/provisioning.md) (rebuild, enrol keys
-in firmware, turn Secure Boot on in UEFI).
+Secure Boot (`custom.secureBoot.enable`): finish enrolment per [docs/provisioning.md § Step 6](../../docs/provisioning.md).
 
 ### 3. The 2 TB games disk
 
@@ -79,28 +74,14 @@ VoiceAttack instance.
 
 ### DCS troubleshooting
 
-From [wiki.hoggitworld.com/view/DCS_on_linux](https://wiki.hoggitworld.com/view/DCS_on_linux)
-(confirmed current as of March 2026) — `tools/dcs-bootstrap.sh` already applies
-the `WINEDLLOVERRIDES`/`d3dcompiler_47` fixes; these are the ones left to check
-by hand:
+From the [hoggit wiki](https://wiki.hoggitworld.com/view/DCS_on_linux) (March 2026), minus the fixes `tools/dcs-bootstrap.sh` applies:
 
 - **"Authorization error 500" on login.** DCS checks the system clock against
   the timezone reported for your IP. If the clock is off, fix it before
   retrying — this is not a DCS or Wine bug.
-- **A controller doesn't show up in DCS**, despite appearing in a generic
-  controller tester. linux's udev may not be tagging it as a joystick. Fix
-  with a udev rule matching the device (by name or `idVendor`/`idProduct` from
-  `lsusb`) that sets `ENV{ID_INPUT_JOYSTICK}="1"`, e.g.
-  `/etc/udev/rules.d/51-<device>.rules`, then `udevadm control --reload`. Only
-  add this if a device actually fails to appear — the SIMAGIC wheelbase and
-  most modern HOTAS hardware already self-identify correctly.
-- **F-16C RWR shows an opaque square over the priority contact.** Fixable by
-  re-exporting the affected texture, but that fix trips the multiplayer
-  integrity check — not worth doing unless you're MP-averse on that module.
-- **AH-64 crashes on load.** Known to be a missing `Segoe UI Symbol` font
-  (`seguisym.ttf`) in the prefix's `drive_c/windows/Fonts/`. ED depends on a
-  proprietary Microsoft font it hasn't licensed for this; sourcing the file
-  is on you.
+- **A controller doesn't show up in DCS** but does in a controller tester: udev isn't tagging it as a joystick. Add a `services.udev.extraRules` rule for its `idVendor`/`idProduct` setting `ENV{ID_INPUT_JOYSTICK}="1"`; the SIMAGIC base doesn't need one.
+- **F-16C RWR shows an opaque square over the priority contact.** Re-exporting the texture fixes it but fails the multiplayer integrity check.
+- **AH-64 crashes on load:** the prefix lacks `Segoe UI Symbol` (`seguisym.ttf` in `drive_c/windows/Fonts/`), which you have to source yourself.
 
 ## SimHub and SimHaptic
 
@@ -144,3 +125,6 @@ VoiceAttack's own PTT is bound to the same physical button inside VoiceAttack.
 
 ## Known Gotchas
 
+- **SteamVR launched via ALVR's `vrmonitor.sh %command%` option runs in the Steam FHS env, not the Steam Runtime, and crashes on libraries nixpkgs' env omits** (Qt xcb plugin, `libSDL2`, CEF's NSS/ATK). `modules/vr.nix` adds them via `programs.steam.extraPackages`; re-sweep SteamVR's ELF `NEEDED` entries against the FHS rootfs after SteamVR updates.
+- **ALVR is built from upstream `main` (`pkgs/alvr.nix`), not nixpkgs' v20.14.1**, whose driver crashes Steam when Steam's watchdog loads it. The Quest needs the matching `v21.0.0-dev17` nightly client APK; drop the override once a release ships the fix (see the comment in `pkgs/alvr.nix`).
+- **`pkgs/alvr.nix` patches `main` for two Linux bugs upstream dropped or never fixed.** Error 303 ("A key component of SteamVR isn't working correctly") is fixed by `alvr-compositor-name.patch`. A latency sawtooth up to ~1.1 s with "Desync detected" and blur on head movement is fixed by `alvr-pose-without-symbols.patch`. Each patch's header gives the cause and how to check it; recheck the pose patch after SteamVR updates. Replace both with Linux direct mode if upstream restores it: #3440 dropped it from `main`, and frozen `master` would also need the unmerged #3425 (right-eye stutter).
