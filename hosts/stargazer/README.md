@@ -78,6 +78,10 @@ over localhost, but keypress macros only reach apps in its own prefix. Driving a
 different game by keypress needs that game in VoiceAttack's prefix or a second
 VoiceAttack instance.
 
+### DCS VR tuning
+
+Measure before changing anything: run `tools/vr-log.sh` during a repeatable mission, change one setting per run (WiVRn bitrate, then resolution, then DCS options), and compare `gpu.log` — watch `enc` and whether the clocks stick at P2 ([WiVRn nvenc notes](https://github.com/WiVRn/WiVRn/blob/master/docs/nvenc.md)). DCS under Proton starts with `--no-launcher --force_enable_VR --force_OpenXR` ([forum how-to](https://forum.dcs.world/topic/381137-howto-standalone-dcs-in-vr-under-linux-with-lutris)).
+
 ### DCS troubleshooting
 
 From [wiki.hoggitworld.com/view/DCS_on_linux](https://wiki.hoggitworld.com/view/DCS_on_linux)
@@ -88,16 +92,8 @@ by hand:
 - **"Authorization error 500" on login.** DCS checks the system clock against
   the timezone reported for your IP. If the clock is off, fix it before
   retrying — this is not a DCS or Wine bug.
-- **A controller doesn't show up in DCS**, despite appearing in a generic
-  controller tester. linux's udev may not be tagging it as a joystick. Fix
-  with a udev rule matching the device (by name or `idVendor`/`idProduct` from
-  `lsusb`) that sets `ENV{ID_INPUT_JOYSTICK}="1"`, e.g.
-  `/etc/udev/rules.d/51-<device>.rules`, then `udevadm control --reload`. Only
-  add this if a device actually fails to appear — the SIMAGIC wheelbase and
-  most modern HOTAS hardware already self-identify correctly.
-- **F-16C RWR shows an opaque square over the priority contact.** Fixable by
-  re-exporting the affected texture, but that fix trips the multiplayer
-  integrity check — not worth doing unless you're MP-averse on that module.
+- **A controller shows in a tester but not in DCS.** udev may not tag it as a joystick: add a rule matching its `idVendor`/`idProduct` that sets `ENV{ID_INPUT_JOYSTICK}="1"`, then `udevadm control --reload`. The SIMAGIC base and most HOTAS don't need it.
+- **F-16C RWR opaque square over the priority contact.** The texture fix trips the multiplayer integrity check; skip it unless you avoid MP.
 - **AH-64 crashes on load.** Known to be a missing `Segoe UI Symbol` font
   (`seguisym.ttf`) in the prefix's `drive_c/windows/Fonts/`. ED depends on a
   proprietary Microsoft font it hasn't licensed for this; sourcing the file

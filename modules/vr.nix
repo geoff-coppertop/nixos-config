@@ -22,6 +22,7 @@ in {
     services.wivrn = {
       enable = true;
       openFirewall = true;
+      highPriority = true; # cap_sys_nice wrapper, needed for async reprojection
       steam = {
         package = config.programs.steam.package;
         importOXRRuntimes = true;
