@@ -113,6 +113,10 @@ by hand:
   audio output to the bass-shaker PipeWire sink (`wpctl`/`pactl`), separate from
   the headset.
 
+## Boot Theme
+
+The "circle" theme from pack_1 of [adi1090x/plymouth-themes](https://github.com/adi1090x/plymouth-themes), packaged in `circle-plymouth.nix`. Early KMS and the `quiet splash` setup follow [enterprise-d's](../enterprise-d/README.md#boot-theme), with the NVIDIA modules in `nvidia.nix`.
+
 ## SIMAGIC wheelbase
 
 Force feedback is declarative — the out-of-tree `simagic-ff` module
