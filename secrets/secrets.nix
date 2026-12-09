@@ -1,12 +1,12 @@
 let
   enterprise-d = "age1nyd5azds343tn30m23x3ecmua9nfe04zhcrd7gq8qfp52kxk8a6snznw9l";
 
-  holodeck-01 = "age1v6sv24jgrpdfex74d4d9xf92dpfy228lxmled4y4505py6ec7ghq4kmxz0";
-
   # Replace this with a distinct offline recovery key before expanding the fleet.
   excelsior = "age133y2ha4g4qa8esa52jp7k99xhqxm05m5q8yj909xynsv9ncv53xqfwyrgw";
 
   reliant = "age1lqu53gj7uyp6t98avjh25736kcl0a8devzgfepag5j5l4fkmvq7scs5y9w";
+
+  stargazer = "age1s2tnqg43wn66q6pepqzl0e58d23whcgn90xftkp3r77frj3etaqsd7zap4";
 
   offlineAdmin = "age135v2shcv64lul85dy5qqpwlnqw4rvdcsukymx63neqp37d9hpe0sp2jzp9";
 in {
@@ -14,10 +14,7 @@ in {
   # is a recipient. The restic repo path already disambiguates by hostname.
   # excelsior is a recipient too — its home dir is backed up for consistency
   # with the rest of the fleet even though it's rarely used directly.
-  # holodeck-01 was missing from this list entirely despite running the same
-  # job — its age.secrets declared no entry for this file either, so the
-  # password never existed at runtime and backups there were silently broken.
-  "thomasga/restic-password.age".publicKeys = [enterprise-d reliant excelsior holodeck-01 offlineAdmin];
+  "thomasga/restic-password.age".publicKeys = [enterprise-d reliant excelsior stargazer offlineAdmin];
 
   # NAS SMB logins, one per NAS-side account, each scoped to the share that
   # account can reach. Recipient lists follow that scope, not the fleet:
@@ -25,9 +22,9 @@ in {
   # - backup-svc: the dedicated NAS service account for the Backups share.
   #   Only hosts that run a shared/appliance backup job against it are
   #   recipients — reliant (hass, zigbee2mqtt, zwave-js, adguardhome) and
-  #   excelsior (adguardhome, dcs-server, factorio). enterprise-d and
-  #   holodeck-01 only ever run the thomasga job, which uses the personal
-  #   login below instead, so neither needs backup-svc at all.
+  #   excelsior (adguardhome, dcs-server, factorio). enterprise-d only ever
+  #   runs the thomasga job, which uses the personal login below instead, so
+  #   it doesn't need backup-svc at all.
   # - media-svc: the dedicated NAS service account for the Media share.
   #   excelsior only — it is the sole host mounting /mnt/media
   #   (hosts/excelsior/media.nix).
@@ -35,8 +32,8 @@ in {
   #   share. Two consumers, both genuinely personal: enterprise-d's
   #   personal-drive desktop mount (custom.networkDrives), and the user's own
   #   home-directory backup job (custom.backups.users.thomasga) on every host
-  #   that runs it — enterprise-d, reliant, excelsior and holodeck-01. That
-  #   job stays on the personal login against Personal-Drive; only the
+  #   that runs it — enterprise-d, reliant, excelsior and stargazer. That job
+  #   stays on the personal login against Personal-Drive; only the
   #   shared/appliance jobs (hass, zigbee2mqtt, zwave-js, adguardhome,
   #   dcs-server, factorio) use backup-svc against Backups. Both credentials
   #   coexist on the same host via the per-entry NAS override in
@@ -44,15 +41,14 @@ in {
   #   own account can reach.
   "backup-svc/nas-smb-credentials.age".publicKeys = [reliant excelsior offlineAdmin];
   "media-svc/nas-smb-credentials.age".publicKeys = [excelsior offlineAdmin];
-  "thomasga/nas-smb-credentials.age".publicKeys = [enterprise-d reliant excelsior holodeck-01 offlineAdmin];
+  "thomasga/nas-smb-credentials.age".publicKeys = [enterprise-d reliant excelsior stargazer offlineAdmin];
   "thomasga/ssh-id-ed25519-enterprise-d.age".publicKeys = [enterprise-d offlineAdmin];
   "thomasga/github-token.age".publicKeys = [enterprise-d offlineAdmin];
   "thomasga/garmin-username.age".publicKeys = [enterprise-d offlineAdmin];
   "thomasga/garmin-password.age".publicKeys = [enterprise-d offlineAdmin];
-  "wifi/agt-home.age".publicKeys = [enterprise-d offlineAdmin];
-  "wifi/agt-iot.age".publicKeys = [enterprise-d offlineAdmin];
-  "wifi/agt-work.age".publicKeys = [enterprise-d offlineAdmin];
-  "thomasga/ssh-id-ed25519-holodeck-01.age".publicKeys = [holodeck-01 offlineAdmin];
+  "wifi/agt-home.age".publicKeys = [enterprise-d stargazer offlineAdmin];
+  "wifi/agt-iot.age".publicKeys = [enterprise-d stargazer offlineAdmin];
+  "wifi/agt-work.age".publicKeys = [enterprise-d stargazer offlineAdmin];
   # Just an API credential, not tied to any host's identity — named for what
   # consumes it (Traefik's ACME DNS-01), not the host, so any future host
   # running Traefik can be added as a recipient without a rename.
@@ -126,4 +122,5 @@ in {
   # enterprise-d's own Cachix token, separate from CI's CACHIX_AUTH_TOKEN so
   # each can be revoked independently. See docs/secrets.md § Cachix.
   "cachix/write-token-enterprise-d.age".publicKeys = [enterprise-d offlineAdmin];
+  "thomasga/ssh-id-ed25519-stargazer.age".publicKeys = [stargazer offlineAdmin];
 }
