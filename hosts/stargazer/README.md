@@ -69,7 +69,7 @@ localhost, which crosses prefixes.
 3. Install VAICOM Pro; symlink DCS's `Saved Games\DCS\Scripts` into the path it
    writes so it can drop its export hook. VAICOM↔DCS uses UDP ports
    33333/33334/33491/33492/44111.
-4. VR: launch DCS through ALVR → SteamVR → OpenXR. Validate voice and VR
+4. VR: launch DCS through WiVRn (OpenXR directly); ALVR → SteamVR is the fallback, and the path for games that need SteamVR. Validate voice and VR
    together last — this stack is the fragile part and may need re-tuning after
    DCS updates.
 

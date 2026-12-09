@@ -295,7 +295,7 @@ says what an option does, the host README says what it binds there.
 | `custom.appearance.darkMode` | System-wide dark mode (home-manager, `users/common/appearance.nix`) |
 | `custom.cli.shell` | Selects which shell the user CLI modules activate |
 | `custom.gaming.enable` | Steam |
-| `custom.vr.enable` | VR runtime support |
+| `custom.vr.enable` | VR streaming: ALVR (via SteamVR, built from upstream `main` in `pkgs/alvr.nix`) and WiVRn (standalone OpenXR runtime) |
 | `custom.bambuSlicer.enable` | Inbound UDP 2021 for OrcaSlicer/Bambu Studio SSDP printer discovery — see [docs/workstation.md](workstation.md#bambu-lab-printer-discovery-ssdp) |
 | `custom.ai.claude.enable` / `custom.ai.copilot.enable` | Claude / GitHub Copilot integration in VS Code |
 | `custom.debugProbes.enable` | udev rules for USB JTAG/SWD probes — see [docs/workstation.md](workstation.md#usb-debug-probes-udev) |
