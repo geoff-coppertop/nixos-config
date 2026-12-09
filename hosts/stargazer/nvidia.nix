@@ -14,4 +14,8 @@
     # Not laptop power management: this preserves GPU state across suspend/resume.
     powerManagement.enable = true;
   };
+
+  # Plymouth needs a framebuffer to draw into before the real root is
+  # mounted (same reason enterprise-d's amdgpu goes in initrd.kernelModules).
+  boot.initrd.kernelModules = ["nvidia" "nvidia_modeset" "nvidia_drm"];
 }

@@ -101,11 +101,11 @@ connect-iq-sdk-manager device download
 
 ## Plymouth Boot Theme
 
-`enterprise-d` is currently the only host with a Plymouth theme configured.
-Its `boot.plymouth.*` settings and the packaged theme
-(`hosts/enterprise-d/framework-penguin-plymouth.nix`) are documented in
-[hosts/enterprise-d/README.md § Boot Theme](../hosts/enterprise-d/README.md#boot-theme)
-rather than here — it is Framework-laptop-specific, not a shared
+`enterprise-d` and `stargazer` each have their own Plymouth theme
+configured. Each host's `boot.plymouth.*` settings and packaged theme
+(`hosts/enterprise-d/framework-penguin-plymouth.nix`,
+`hosts/stargazer/circle-plymouth.nix`) are documented in that host's own
+README rather than here — a boot theme is host-specific, not a shared
 `profiles/desktop/` capability, per
 [docs/architecture.md § Placement Rule](architecture.md#placement-rule).
 
