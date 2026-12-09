@@ -211,6 +211,7 @@ The machines currently in this repo are listed in the [root README](../README.md
 | --- | --- |
 | `flake.nix` | Single entry point: inputs, dev shell, checks, apps, `nixosConfigurations`, `homeConfigurations` |
 | `hosts/enterprise-d/` | Framework laptop: hardware scan, disko disk layout, power/hibernate policy |
+| `hosts/stargazer/` | Gaming/sim desktop: NVIDIA, two-disk disko layout, VR and game-streaming modules |
 | `hosts/holodeck-01/` | NixOS-WSL instance |
 | `hosts/excelsior/` | Headless x86_64 game server: DCS World dedicated server + DCS-SRS, second independent DNS instance |
 | `hosts/reliant/` | Gigabyte Brix mini PC: homelab server — DNS, Traefik, Home Assistant, the radio/appliance stack (Zigbee, Z-Wave, Matter, MQTT, ADS-B), and Bambuddy 3D-printer management |
@@ -247,6 +248,7 @@ workarounds can be found and revisited without re-deriving where they live.
 - [`hosts/reliant/README.md` § Known Gotchas](../hosts/reliant/README.md#known-gotchas)
 - [`hosts/excelsior/README.md` § Known Gotchas](../hosts/excelsior/README.md#known-gotchas)
 - [`hosts/enterprise-d/README.md` § Known Gotchas](../hosts/enterprise-d/README.md#known-gotchas)
+- [`hosts/stargazer/README.md` § Known Gotchas](../hosts/stargazer/README.md#known-gotchas)
 - [`docs/desktop.md` § Known Gotchas](desktop.md#known-gotchas)
 - [`docs/homelab-network.md` § Known Gotchas](homelab-network.md#known-gotchas)
 - [`docs/backups.md` § Known Gotchas](backups.md#known-gotchas)
@@ -273,7 +275,7 @@ says what an option does, the host README says what it binds there.
 | `custom.backups` | `modules/backups.nix` | Per-entry restic backups to the NAS over SMB or NFS; `users.<name>.nas` optionally overrides the host-wide NAS target for one entry |
 | `custom.wifi.enable` | `modules/wifi.nix` | NetworkManager `ensureProfiles` Wi-Fi profiles |
 | `custom.networkDrives` | `modules/network-drives.nix` | Per-user SMB share as a lazy, keyring-free CIFS `x-systemd.automount`; adds GTK bookmarks and Dolphin Places entries |
-| `custom.ssh.identitySecret` | `users/common/` | Names the agenix secret holding a user's SSH login key |
+| `custom.ssh.identityKeyName` | `users/common/` | Names the agenix secret holding a user's SSH login key |
 
 ### Boot, disk, and firmware
 

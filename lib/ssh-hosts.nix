@@ -42,4 +42,13 @@
     user = "thomasga";
     userPublicKeys = {thomasga = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOmsSJjqOzYrowRUv5tz6xX6EYj5Gt7F2ml4Y8NKI7EW thomasga@reliant";};
   };
+  stargazer = {
+    aliases = ["stargazer"];
+    hostName = "stargazer.local";
+    publicKey = null;
+    user = "thomasga";
+    userPublicKeys = {
+      thomasga = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFVbz3mvhIKAcMQZchlo+EQe+9uGFfyELKyr24Gk4pJI thomasga@stargazer";
+    };
+  };
 }

@@ -12,9 +12,9 @@ Each host declares how it is provisioned in `hosts/<machine>/provision-type`:
 
 | Type | Hosts | Media | Installer |
 | --- | --- | --- | --- |
-| `disko` | `enterprise-d`, `excelsior` | NixOS installer USB | `tools/install.py` runs disko, then `nixos-install` |
+| `disko` | `enterprise-d`, `excelsior`, `stargazer`, `reliant` | NixOS installer USB | `tools/install.py` runs disko, then `nixos-install` |
 | `sd-card` | none currently | SD card | `nix run .#install` builds and flashes the aarch64 SD image |
-| `wsl` | `holodeck-01` | none | Not currently automated — see [hosts/holodeck-01/README.md](../hosts/holodeck-01/README.md) |
+| `wsl` | none currently | none | Not currently automated — the `nixos-wsl` input was dropped along with `holodeck-01`; re-add it before wiring a new WSL host |
 
 `nix run .#install` (`tools/install.py`) presents a machine menu and dispatches
 on that provision type, so the same entry point covers both media paths.
@@ -98,7 +98,6 @@ nixosConfigurations."<machine-name>" = mkNixosSystem {
     # add machine-specific modules as needed:
     # disko.nixosModules.disko            (physical machines with declarative disk layout)
     # lanzaboote.nixosModules.lanzaboote  (Secure Boot)
-    # nixos-wsl.nixosModules.default      (WSL machines)
   ];
 };
 ```
@@ -197,10 +196,12 @@ It prompts for a machine from the menu, then automatically:
 1. Clones the repo to `/tmp/nixos-config` and re-runs itself from there
 2. Enrolls the machine if it is not already enrolled (age identity and SSH host
    key) — prompts inline
-3. Lists disks and prompts for the target device and LUKS passphrase
+3. Lists disks and prompts for a target device per disk the host's
+   `disko.nix` declares (one prompt for most hosts, two for a multi-disk host
+   like stargazer) and the LUKS passphrase
 4. Prompts for an age identity key source (USB drive, file path, or skip)
 5. Secures the live `nixos` session
-6. Runs disko to partition, format, and mount the disk
+6. Runs disko to partition, format, and mount the disk(s)
 7. Copies the repo into `/mnt/etc/nixos/nixos-config`
 8. Installs the age identity key, if provided
 9. Generates Secure Boot keys under `/mnt/etc/secureboot`
@@ -472,18 +473,6 @@ the nightly `nix-gc` timer.
 If the host runs Zigbee2MQTT and/or Z-Wave JS, they start up using the keys
 created during enrollment — no further extraction step is needed.
 
-## WSL Hosts (`holodeck-01`)
+## WSL Hosts
 
-Fresh WSL bootstrap is **not currently available**. `install.py`'s WSL flow
-(fetch NixOS-WSL, `wsl --import`, apply the flake) was pulled out of the Python
-tooling rewrite pending real validation — unlike the disko flow, it had never
-been run end to end. It will return in a follow-up once there is an environment
-to validate it against, or may not return at all if WSL usage here winds down as
-expected.
-
-If you need to bootstrap a **new** WSL machine before that lands, ask first
-rather than reaching for old instructions — nothing in this repo currently
-automates it.
-
-Rebuilding the existing instance is unaffected — see
-[hosts/holodeck-01/README.md](../hosts/holodeck-01/README.md).
+No WSL host currently exists — `holodeck-01` was decommissioned and the `nixos-wsl` flake input removed along with it. Fresh WSL bootstrap was never automated in the first place (`install.py`'s WSL flow was pulled out of the Python tooling rewrite pending real validation). Re-adding `nixos-wsl` to `flake.nix` is step zero before wiring up a new WSL machine; ask first rather than reaching for old instructions.
