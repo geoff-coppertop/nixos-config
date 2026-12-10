@@ -29,6 +29,7 @@
     ./mqtt.nix
     ./network-drives.nix
     ./nix-gc.nix
+    ./power.nix
     ./secure-boot.nix
     ./simagic.nix
     ./snapper.nix

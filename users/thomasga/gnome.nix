@@ -12,6 +12,16 @@
     if osConfig == null
     then "gnome"
     else osConfig.custom.desktop.environment or "gnome";
+  # custom.power.{blankAfter,lockAfter}; GNOME's own defaults for the
+  # standalone homes.
+  blankAfter =
+    if osConfig == null
+    then 300
+    else osConfig.custom.power.blankAfter;
+  lockAfter =
+    if osConfig == null
+    then 0
+    else osConfig.custom.power.lockAfter;
 in {
   config = lib.mkIf (de == "gnome") {
     home = {
@@ -214,22 +224,16 @@ in {
         blur = false;
       };
 
-      "org/gnome/desktop/session" = {
-        # Blank at 4 min. Also the moment Mutter sets the logind session
-        # IdleHint=yes — the trigger the DE-independent suspend chain keys on
-        # (see the idle-hint contract in profiles/desktop/power.nix). Keep in sync
-        # with the 240s swayidle timeout there.
-        idle-delay = lib.gvariant.mkUint32 240;
-      };
+      "org/gnome/desktop/session".idle-delay = lib.gvariant.mkUint32 blankAfter;
 
       "org/gnome/desktop/screensaver" = {
         lock-enabled = true;
-        lock-delay = lib.gvariant.mkUint32 0;
+        lock-delay = lib.gvariant.mkUint32 lockAfter;
       };
 
       # Power policy is DE-independent: logind owns idle suspend and lid
       # (hosts/enterprise-d/power.nix), UPower owns critical battery
-      # (profiles/desktop/power.nix). These keys are the GNOME-side off switch so
+      # (modules/power.nix). These keys are the GNOME-side off switch so
       # gsd-power never competes with that — it also respects application
       # suspend inhibitors (e.g. Firefox "Playing video"), so it could not be
       # trusted to sleep on battery anyway; the battery-idle-suspend watchdog
