@@ -4,7 +4,6 @@
   pkgs,
   ...
 }: let
-  search-light = import ../../pkgs/search-light.nix {inherit pkgs;};
   eepresetselector = import ../../pkgs/eepresetselector.nix {inherit pkgs;};
 in {
   config = lib.mkIf (config.custom.desktop.environment == "gnome") {
@@ -44,7 +43,6 @@ in {
       ];
       systemPackages = with pkgs; [
         gnome-tweaks
-        search-light
         eepresetselector
         gnomeExtensions.blur-my-shell
         gnomeExtensions.dash-to-dock

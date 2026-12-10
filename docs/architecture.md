@@ -225,7 +225,7 @@ The machines currently in this repo are listed in the [root README](../README.md
 | `users/common/` | Shared opt-in user modules: CLI tools, GUI apps, appearance |
 | `lib/` | `apps.nix`, `checks.nix`, `module-inertness.nix` (the `modules-inert` check), `devshell.nix`, `local-file.nix` (see [§ Local Files As Build Inputs](#local-files-as-build-inputs)), `nas.nix`, `nixos-system.nix`, `ssh-hosts.nix`, `traefik-route.nix`, `trust-printer-ca.nix` (appends a CA to a Bambu-family slicer's bundled `printer.cer`, used by `pkgs/orca-slicer.nix` and `pkgs/bambu-studio.nix`) |
 | `secrets/` | agenix `.age` files (safe to commit) plus `secrets/secrets.nix` (recipient declarations) |
-| `pkgs/` | Custom package builds: `search-light`, `connect-iq-sdk-manager-cli`, `alvr` (upstream `main` override, consumed by `modules/vr/alvr.nix`), `pywiim` + `home-assistant-wiim` (see [docs/smart-home.md § Wiim](smart-home.md#wiim-community-integration-not-core-linkplay)), `bambuddy` (npm-built frontend + Python backend, consumed by `modules/bambuddy.nix`) |
+| `pkgs/` | Custom package builds: `connect-iq-sdk-manager-cli`, `alvr` (upstream `main` override, consumed by `modules/vr/alvr.nix`), `pywiim` + `home-assistant-wiim` (see [docs/smart-home.md § Wiim](smart-home.md#wiim-community-integration-not-core-linkplay)), `bambuddy` (npm-built frontend + Python backend, consumed by `modules/bambuddy.nix`) |
 | `tools/` | Python provisioning and secret helpers (plus one shell script, `hibernate-test-report.sh`) |
 | `docs/` | This documentation tree |
 

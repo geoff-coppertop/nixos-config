@@ -84,11 +84,10 @@ in {
           "dash-to-dock@micxgx.gmail.com"
           "eepresetselector@ulville.github.io"
           "just-perfection-desktop@just-perfection"
-          "search-light@icedman.github.com"
           "tilingshell@ferrarodomenico.com"
         ];
         # Trimmed to daily-use apps. Engineering/Games/Media/System apps live
-        # in app-pane folders; reach them via Activities or <Super>Space.
+        # in app-pane folders; reach them via Activities.
         favorite-apps = [
           "org.gnome.Nautilus.desktop"
           "firefox.desktop"
@@ -100,7 +99,6 @@ in {
       };
 
       # Single input source so the switcher popup never appears.
-      # The <Super>space grab conflict is resolved by clearing wm.keybindings below.
       "org/gnome/desktop/input-sources" = {
         sources = [(lib.hm.gvariant.mkTuple ["xkb" "us"])];
       };
@@ -216,14 +214,6 @@ in {
         blur = false;
       };
 
-      # Writing shortcut-search triggers changed::shortcut-search, causing search-light
-      # to re-grab. On first login the wm.keybindings default still holds <Super>space;
-      # home-manager writes wm/keybindings before shell/extensions (alphabetical order),
-      # releasing the conflict, then this key change fires the successful re-grab.
-      "org/gnome/shell/extensions/search-light" = {
-        shortcut-search = ["<Super>space"];
-      };
-
       "org/gnome/desktop/session" = {
         # Blank at 4 min. Also the moment Mutter sets the logind session
         # IdleHint=yes — the trigger the DE-independent suspend chain keys on
@@ -247,23 +237,6 @@ in {
       "org/gnome/settings-daemon/plugins/power" = {
         sleep-inactive-battery-type = "nothing";
         sleep-inactive-ac-timeout = 0; # on AC: only blank+lock, no sleep
-      };
-
-      # InputSourceManager reads switch-input-source from org.gnome.desktop.wm.keybindings
-      # and registers it via Main.wm.addKeybinding — that is the Mutter-level grab that
-      # blocks search-light. Clearing it here prevents the registration entirely.
-      "org/gnome/desktop/wm/keybindings" = {
-        switch-input-source = [];
-        switch-input-source-backward = [];
-      };
-
-      # Belt-and-suspenders: also clear the legacy media-keys path and IBus trigger.
-      "org/freedesktop/ibus/general/hotkey" = {
-        triggers = [];
-      };
-      "org/gnome/settings-daemon/plugins/media-keys" = {
-        switch-input-source = [];
-        switch-input-source-backward = [];
       };
 
       "org/gnome/shell/keybindings" = {
