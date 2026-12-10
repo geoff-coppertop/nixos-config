@@ -128,12 +128,14 @@ nixpkgs' `orca-slicer` references its icon by theme name, not a path, and ships 
 
 Separate from the BambuStudio *sidecar* on `reliant` (`custom.bambuddy.slicerSidecar.bambuStudio`): a headless CLI image for Bambuddy's server-side slicing, no GUI, no shared config with this desktop package.
 
-## EasyEffects (Speaker EQ)
+## EasyEffects (Speaker And Headset EQ)
 
-`users/thomasga/easyeffects.nix` enables `services.easyeffects` (home-manager) as a per-user service over pipewire (`profiles/desktop/audio.nix`); it needs `programs.dconf.enable`, set by `profiles/desktop/gnome.nix`. The output preset is per host, because it EQs that host's speakers, so each host's `home/thomasga.nix` imports one preset module:
+`users/thomasga/easyeffects.nix` enables `services.easyeffects` (home-manager) over pipewire (`profiles/desktop/audio.nix`; needs `programs.dconf.enable`, set by `profiles/desktop/gnome.nix`). Presets follow the output device: the HyperX headset has an EasyEffects autoload rule on every host (`easyeffects-hyperx-cloud-iii.nix`: AutoEq's Cloud III Wireless EQ, the closest measured model to this Cloud III **S**; the rule is keyed by the dongle's serial), and every other output falls back to the host's speaker preset, which each host's `home/thomasga.nix` picks by importing one module:
 
-- **enterprise-d** — `easyeffects-framework.nix`: four [ceiphr/ee-framework-presets](https://github.com/ceiphr/ee-framework-presets) presets for the Framework 13's down-firing speakers, fetched pinned and hashed (bump `rev` and each `hash` together). `lappy_mctopface` (on-lap) loads at login; `kieran_levin` (on-table) is the alternative. The "louder" variants are left out: upstream notes ~1ms artifacts on pause/play.
-- **stargazer** — `easyeffects-kanto-yu4.nix`: spinorama.org's Harman-optimised auto-EQ for the Kanto YU Passive 4, transcribed into a generated preset (its raw download link 404s). The Framework presets made these speakers tinny (−18 dB low shelf at 101 Hz).
+- **enterprise-d** — `easyeffects-framework.nix`: four [ceiphr/ee-framework-presets](https://github.com/ceiphr/ee-framework-presets) presets for the Framework 13's down-firing speakers, fetched pinned and hashed (bump `rev` and each `hash` together). `lappy_mctopface` (on-lap) is the default; `kieran_levin` (on-table) is the alternative. The "louder" variants are left out: upstream notes ~1ms artifacts on pause/play.
+- **stargazer** — `easyeffects-kanto-yu4.nix`: spinorama.org's Harman-optimised auto-EQ for the Kanto YU Passive 4, transcribed (its raw download link 404s). The Framework presets made these speakers tinny (−18 dB low shelf at 101 Hz).
+
+Measured presets are built by `easyeffects-eq-preset.nix` from `[type frequency q gain]` filters. The fallback is two keys in EasyEffects' own mutable `easyeffectsrc`, set by a home-manager activation step rather than by owning the file.
 
 Presets switch live from the EasyEffects UI or the `eepresetselector@ulville.github.io` top-panel extension (`pkgs/eepresetselector.nix`, enabled in `users/thomasga/gnome.nix`; default keys `<Control><Super>o`/`i`/`b` cycle output/input presets and toggle bypass).
 
