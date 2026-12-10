@@ -69,7 +69,7 @@ localhost, which crosses prefixes.
 3. Install VAICOM Pro; symlink DCS's `Saved Games\DCS\Scripts` into the path it
    writes so it can drop its export hook. VAICOM↔DCS uses UDP ports
    33333/33334/33491/33492/44111.
-4. VR: launch DCS through ALVR → SteamVR → OpenXR. Validate voice and VR
+4. VR: launch DCS through WiVRn (OpenXR directly); ALVR → SteamVR is the fallback, and the path for games that need SteamVR. Validate voice and VR
    together last — this stack is the fragile part and may need re-tuning after
    DCS updates.
 
@@ -155,5 +155,5 @@ Apple TV's Moonlight app with "Add Host Manually".
   hash-mismatch the fixed-output derivation again — CI's build-job failure
   reports the correct SRI hash to paste in. See the code comment in
   `pkgs/simagic-ff.nix`.
-- **SteamVR launched via ALVR's `vrmonitor.sh %command%` option runs in the Steam FHS env, not the Steam Runtime, and crashes on libraries nixpkgs' env omits** (Qt xcb plugin, `libSDL2`, CEF's NSS/ATK). `modules/vr.nix` adds them via `programs.steam.extraPackages`; re-sweep SteamVR's ELF `NEEDED` entries against the FHS rootfs after SteamVR updates.
+- **SteamVR launched via ALVR's `vrmonitor.sh %command%` option runs in the Steam FHS env, not the Steam Runtime, and crashes on libraries nixpkgs' env omits** (Qt xcb plugin, `libSDL2`, CEF's NSS/ATK). `modules/vr/alvr.nix` adds them via `programs.steam.extraPackages`; re-sweep SteamVR's ELF `NEEDED` entries against the FHS rootfs after SteamVR updates.
 - **ALVR is built from upstream `main` (`pkgs/alvr.nix`), not nixpkgs' v20.14.1**, whose driver crashes Steam when Steam's watchdog loads it. The Quest needs the matching `v21.0.0-dev17` nightly client APK; drop the override once a release ships the fix (see the comment in `pkgs/alvr.nix`).
