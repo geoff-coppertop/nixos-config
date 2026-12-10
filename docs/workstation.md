@@ -18,7 +18,6 @@ top — theme, wallpaper, which optional apps they install — are
 | `profiles/desktop/gnome.nix` | GNOME, GDM, system-wide dconf, and pruning of unwanted default applications — active only when `custom.desktop.environment = "gnome"` (declared in `modules/desktop.nix`) |
 | `profiles/desktop/printing.nix` | CUPS printing — DE-independent, always on |
 | `profiles/desktop/audio.nix` | pipewire with ALSA/Pulse compatibility and rtkit |
-| `profiles/desktop/power.nix` | logind idle/suspend policy, UPower critical-battery hibernate, AC and remote-session detection |
 
 Pruning default desktop applications belongs here, not in per-user config —
 typical candidates are a tour app, a help viewer, bundled games.
@@ -36,7 +35,7 @@ pinned to a rev, `glib-compile-schemas`, installed to
   split as every other extension here — this profile only makes the package
   available.
 
-`profiles/desktop/power.nix` is one half of this machine's suspend/hibernate
+`modules/power.nix` (`custom.power`, set per host) is one half of the suspend/hibernate
 design; the other half is `hosts/<machine>/power.nix`. They are documented
 together as a single table in
 [hosts/enterprise-d/README.md](../hosts/enterprise-d/README.md) — read both

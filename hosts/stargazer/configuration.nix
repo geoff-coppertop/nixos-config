@@ -27,6 +27,16 @@ in {
     vr.enable = true;
     wineGaming.enable = true;
     gameStreaming.enable = true;
+    # A desktop: blank at 15 min, lock 1 min after that (so waking from the
+    # blank doesn't ask for a password), suspend 20 min after the blank.
+    power = {
+      blankAfter = 900;
+      lockAfter = 60;
+      suspend = {
+        when = "always";
+        after = 1200;
+      };
+    };
     simagic.enable = true;
 
     # Mandatory per profiles/common/base.nix.

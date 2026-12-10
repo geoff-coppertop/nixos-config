@@ -60,6 +60,11 @@ in {
     framework.enable = true;
     fwupd.enable = true;
     isLaptop = true;
+    power = {
+      blankAfter = 240;
+      suspend.when = "onBattery";
+      battery.criticalAction = "Hibernate";
+    };
     secureBoot.enable = true;
     snapper.enable = true;
     tpmLuks.enable = true;

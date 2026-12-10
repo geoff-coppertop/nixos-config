@@ -34,7 +34,6 @@ appear only for users who choose them.
 | `profiles/desktop/gnome.nix` | GNOME, GDM, system dconf settings — active only when `custom.desktop.environment = "gnome"` |
 | `profiles/desktop/printing.nix` | CUPS printing, DE-independent |
 | `profiles/desktop/audio.nix` | pipewire |
-| `profiles/desktop/power.nix` | logind idle inhibitor |
 | `modules/gaming.nix` | Steam |
 | `profiles/common/base.nix` | Core system policy |
 | `flake.nix` | Unfree package policy needed by Chrome, Steam, and Bambu Studio |

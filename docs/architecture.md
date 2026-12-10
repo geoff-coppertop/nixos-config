@@ -217,7 +217,7 @@ The machines currently in this repo are listed in the [root README](../README.md
 | `hosts/excelsior/` | Headless x86_64 game server: DCS World dedicated server + DCS-SRS, second independent DNS instance |
 | `hosts/reliant/` | Gigabyte Brix mini PC: homelab server — DNS, Traefik, Home Assistant, the radio/appliance stack (Zigbee, Z-Wave, Matter, MQTT, ADS-B), and Bambuddy 3D-printer management |
 | `profiles/common/` | Baseline every host gets: nix settings/GC, `system.autoUpgrade`, timezone/locale, kernel, fonts; plus network discovery (avahi/mDNS), the agenix identity path, SSH known-hosts rendering |
-| `profiles/desktop/` | Desktop environment baseline, audio (pipewire), power/idle policy |
+| `profiles/desktop/` | Desktop environment baseline, audio (pipewire) |
 | `profiles/dev/` | Dev tooling: GitHub CLI, container runtime, network tools |
 | `modules/` | `custom.*` feature modules: users, Wi-Fi, backups, btrfs, snapper, secure boot, TPM-LUKS, Steam, homelab services (see the `custom.*` catalogue below) |
 | `modules/udev-rules/` | Verbatim upstream udev rule files loaded via `services.udev.packages` |
@@ -270,6 +270,7 @@ says what an option does, the host README says what it binds there.
 
 | Option | Declared in | What it does |
 | --- | --- | --- |
+| `custom.power.{blankAfter,lockAfter,suspend.when,suspend.after,battery.criticalAction}` | `modules/power.nix` | Per-host idle policy: screen blank timeout (also the logind IdleHint timing), lock delay after the blank, when an idle machine suspends (`never`/`onBattery`/`always`) and after how long, and UPower's critical-battery action. Inert at the defaults (`suspend.when = "never"`) |
 | `custom.isLaptop` | `modules/is-laptop.nix` | Gates AC-power-sensitive maintenance jobs (NAS backups, auto-upgrade) |
 | `custom.nix.gc.keepGenerations` | `modules/nix-gc.nix` | How many system and home-manager profile generations the weekly nix-gc run keeps (default `10`); lower it on hosts with little disk headroom, such as an SD-card-booted Pi |
 | `custom.users` | `modules/users.nix` | Declares user accounts, groups, and SSH authorized keys |

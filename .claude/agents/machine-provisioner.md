@@ -43,8 +43,8 @@ is* and what it can do; `hosts/reliant/configuration.nix` not importing
 `profiles/desktop` is that decision in action. They are system-layer files by
 the placement rule, not a person's workflow.
 
-That is why `profiles/desktop/power.nix` is yours and not
-`user-provisioner`'s: it and `hosts/enterprise-d/power.nix` are one
+That is why `hosts/<machine>/power.nix` and each host's `custom.power` values are
+yours and not `user-provisioner`'s: they and `modules/power.nix` are one
 suspend/hibernate design, documented as a single table in
 `hosts/enterprise-d/README.md`. Splitting them across two agents splits one
 concern.
