@@ -33,7 +33,7 @@
   stargazer = {
     aliases = ["stargazer"];
     hostName = "stargazer.local";
-    publicKey = null;
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILgdQQG3zTkS5jVCFHCSX8W6x84TLIVYsX2V0k+QPmil";
     user = "thomasga";
     userPublicKeys = {
       thomasga = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFVbz3mvhIKAcMQZchlo+EQe+9uGFfyELKyr24Gk4pJI thomasga@stargazer";
