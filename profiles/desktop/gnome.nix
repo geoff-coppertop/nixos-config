@@ -49,6 +49,7 @@ in {
         gnomeExtensions.blur-my-shell
         gnomeExtensions.dash-to-dock
         gnomeExtensions.just-perfection
+        gnomeExtensions.tiling-shell
       ];
     };
 
