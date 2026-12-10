@@ -35,7 +35,7 @@
     ./tpm-luks.nix
     ./traefik.nix
     ./users.nix
-    ./vr.nix
+    ./vr
     ./wifi.nix
     ./wine-gaming.nix
     ./zigbee.nix

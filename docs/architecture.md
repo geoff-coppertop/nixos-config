@@ -93,6 +93,8 @@ When adding a setting, ask whether it fits an existing file's concern or needs a
 new one. Do not default to the nearest catch-all just because it is already
 imported.
 
+A `custom.*` feature with several concerns becomes a directory: `modules/<feature>/default.nix` declares the option and imports one file per concern, each gated on that option (e.g. `modules/vr/`: `alvr.nix`, `wivrn.nix`).
+
 ## The Aggregator Pattern
 
 Adding a new file is always three steps, in this order, everywhere in the tree:
@@ -223,7 +225,7 @@ The machines currently in this repo are listed in the [root README](../README.md
 | `users/common/` | Shared opt-in user modules: CLI tools, GUI apps, appearance |
 | `lib/` | `apps.nix`, `checks.nix`, `module-inertness.nix` (the `modules-inert` check), `devshell.nix`, `local-file.nix` (see [§ Local Files As Build Inputs](#local-files-as-build-inputs)), `nas.nix`, `nixos-system.nix`, `ssh-hosts.nix`, `traefik-route.nix`, `trust-printer-ca.nix` (appends a CA to a Bambu-family slicer's bundled `printer.cer`, used by `pkgs/orca-slicer.nix` and `pkgs/bambu-studio.nix`) |
 | `secrets/` | agenix `.age` files (safe to commit) plus `secrets/secrets.nix` (recipient declarations) |
-| `pkgs/` | Custom package builds: `search-light`, `connect-iq-sdk-manager-cli`, `alvr` (upstream `main` override, consumed by `modules/vr.nix`), `pywiim` + `home-assistant-wiim` (see [docs/smart-home.md § Wiim](smart-home.md#wiim-community-integration-not-core-linkplay)), `bambuddy` (npm-built frontend + Python backend, consumed by `modules/bambuddy.nix`) |
+| `pkgs/` | Custom package builds: `search-light`, `connect-iq-sdk-manager-cli`, `alvr` (upstream `main` override, consumed by `modules/vr/alvr.nix`), `pywiim` + `home-assistant-wiim` (see [docs/smart-home.md § Wiim](smart-home.md#wiim-community-integration-not-core-linkplay)), `bambuddy` (npm-built frontend + Python backend, consumed by `modules/bambuddy.nix`) |
 | `tools/` | Python provisioning and secret helpers (plus one shell script, `hibernate-test-report.sh`) |
 | `docs/` | This documentation tree |
 
@@ -295,7 +297,7 @@ says what an option does, the host README says what it binds there.
 | `custom.appearance.darkMode` | System-wide dark mode (home-manager, `users/common/appearance.nix`) |
 | `custom.cli.shell` | Selects which shell the user CLI modules activate |
 | `custom.gaming.enable` | Steam |
-| `custom.vr.enable` | VR runtime support |
+| `custom.vr.enable` | VR streaming: ALVR (via SteamVR, built from upstream `main` in `pkgs/alvr.nix`) and WiVRn (standalone OpenXR runtime) |
 | `custom.bambuSlicer.enable` | Inbound UDP 2021 for OrcaSlicer/Bambu Studio SSDP printer discovery — see [docs/workstation.md](workstation.md#bambu-lab-printer-discovery-ssdp) |
 | `custom.ai.claude.enable` / `custom.ai.copilot.enable` | Claude / GitHub Copilot integration in VS Code |
 | `custom.debugProbes.enable` | udev rules for USB JTAG/SWD probes — see [docs/workstation.md](workstation.md#usb-debug-probes-udev) |
