@@ -85,6 +85,7 @@ in {
           "eepresetselector@ulville.github.io"
           "just-perfection-desktop@just-perfection"
           "search-light@icedman.github.com"
+          "tilingshell@ferrarodomenico.com"
         ];
         # Trimmed to daily-use apps. Engineering/Games/Media/System apps live
         # in app-pane folders; reach them via Activities or <Super>Space.
