@@ -25,7 +25,7 @@ Run in order on the machine after the first boot.
 
 ### 1. Enrol the host key and wire up secrets
 
-Secrets are enrolled, rekeyed, and enabled. Remaining: pin stargazer's SSH host key (`publicKey`) in `lib/ssh-hosts.nix` — see [docs/secrets.md](../../docs/secrets.md).
+Secrets are enrolled, rekeyed, and enabled, and the SSH login and host keys are pinned in `lib/ssh-hosts.nix` (see [docs/secrets.md](../../docs/secrets.md)).
 
 ### 2. TPM auto-unlock and Secure Boot
 
