@@ -37,7 +37,7 @@ yours, not `architect`'s, the same way `homelab-network` sets its own
 baseline, pipewire, logind idle/suspend policy) and `profiles/dev/` (Podman and
 devcontainers, the Connect IQ toolchain, network tools), plus the system
 modules backing them — `modules/debug-probes.nix` and `modules/bin-compat.nix`
-— and the packages those consume, `pkgs/search-light.nix` and
+— and the packages those consume, `pkgs/eepresetselector.nix` and
 `pkgs/connect-iq-sdk-manager-cli.nix`. These say *what class of machine this
 is* and what it can do; `hosts/reliant/configuration.nix` not importing
 `profiles/desktop` is that decision in action. They are system-layer files by
