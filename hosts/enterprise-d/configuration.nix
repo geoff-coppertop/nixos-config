@@ -21,7 +21,6 @@ in {
 
     wifi.enable = true;
     gaming.enable = true;
-    vr.enable = true;
     debugProbes.enable = true;
     bambuSlicer.enable = true;
 
@@ -61,6 +60,11 @@ in {
     framework.enable = true;
     fwupd.enable = true;
     isLaptop = true;
+    power = {
+      blankAfter = 240;
+      suspend.when = "onBattery";
+      battery.criticalAction = "Hibernate";
+    };
     secureBoot.enable = true;
     snapper.enable = true;
     tpmLuks.enable = true;

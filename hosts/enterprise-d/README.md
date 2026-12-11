@@ -22,8 +22,6 @@ Rule](../../docs/architecture.md#placement-rule)).
 | 631 | tcp | CUPS, `profiles/desktop/printing.nix` (`services.printing`) | localhost only; firewall closed (`openFirewall` not set) |
 | 2021 | udp | Bambu Lab printer discovery (SSDP) for OrcaSlicer/Bambu Studio, `custom.bambuSlicer` | LAN (firewall open) — inbound, needed on the discovering host, not the printer |
 | 5353 | udp | avahi/mDNS, `profiles/common/networking.nix` (`openFirewall = true`) | LAN (firewall open) — also how CUPS discovers network printers |
-| 9943, 9944 | tcp | ALVR wireless VR streaming, `custom.vr` | LAN (firewall open) |
-| 9944 | udp | ALVR, `custom.vr` | LAN (firewall open) |
 | 10400, 10401 | udp | Steam Remote Play, `custom.gaming` (`programs.steam.remotePlay.openFirewall`) | LAN (firewall open) |
 | 27031–27035 | udp | Steam Remote Play, `custom.gaming` | LAN (firewall open) |
 | 27036 | udp | Steam peer discovery, `custom.gaming` | LAN (firewall open) |
@@ -267,9 +265,9 @@ The greeter's own compositor cannot report idle — the GDM dconf profile sets `
 
 | File | Responsibility |
 | --- | --- |
-| `hosts/enterprise-d/power.nix` | logind lid/key actions, `IdleAction`, RTC wakeup kernel param, `hibernate-trigger` system-sleep hook (arms RTC wakealarm, decides hibernate on resume, logging), a preflight on `hibernate-trigger-hibernate` that diagnoses (and, for a known `memfd_secret()` cause, auto-remediates) a kernel-level hibernate block before every attempt, `hibernate-trigger-fallback` (re-suspends on a failed hibernate so the RTC cycle retries instead of draining awake), build-time assertions that `resumeDevice` matches a configured swap device |
-| `profiles/desktop/power.nix` | UPower critical-battery hibernate; `idle-hint` user service (swayidle sets logind `IdleHint` on `ext-idle-notify-v1` compositors, skipped on GNOME/gdm, start-limited so an unsupported compositor fails visibly); `greeter-idle-hint` system timer (marks an active greeter-class session idle so the login screen can suspend); `logind-idle-inhibitor` user service (blocks logind `IdleAction` only while on AC, skipped for gdm); `remote-session-idle-inhibitor` (SSH counts as activity) and the `battery-idle-suspend` watchdog (forces `suspend -i` on battery past 5 min idle, overriding application inhibitors, via a root polkit grant; skips when a remote session is active); shared Mains-only AC-detection and remote-session helpers |
-| `users/thomasga/gnome.nix` | GNOME-side dconf only: screen blank at 4 min (which is also when Mutter sets logind `IdleHint` — the suspend chain's trigger), lock on blank, gsd-power disabled from sleeping the system |
+| `hosts/enterprise-d/power.nix` | logind lid/key actions, RTC wakeup kernel param, `hibernate-trigger` system-sleep hook (arms RTC wakealarm, decides hibernate on resume, logging), a preflight on `hibernate-trigger-hibernate` that diagnoses (and, for a known `memfd_secret()` cause, auto-remediates) a kernel-level hibernate block before every attempt, `hibernate-trigger-fallback` (re-suspends on a failed hibernate so the RTC cycle retries instead of draining awake), build-time assertions that `resumeDevice` matches a configured swap device |
+| `modules/power.nix` | `custom.power` (set in `configuration.nix`: `blankAfter = 240`, `suspend.when = "onBattery"`, `suspend.after` 30 s by default, `battery.criticalAction = "Hibernate"`): logind `IdleAction`; UPower critical-battery hibernate; `idle-hint` user service (swayidle sets logind `IdleHint` on `ext-idle-notify-v1` compositors, skipped on GNOME/gdm, start-limited so an unsupported compositor fails visibly); `greeter-idle-hint` system timer (marks an active greeter-class session idle so the login screen can suspend); `logind-idle-inhibitor` user service (blocks logind `IdleAction` only while on AC, skipped for gdm); `remote-session-idle-inhibitor` (SSH counts as activity) and the `battery-idle-suspend` watchdog (forces `suspend -i` on battery past 5 min idle, overriding application inhibitors, via a root polkit grant; skips when a remote session is active); shared Mains-only AC-detection and remote-session helpers |
+| `users/thomasga/gnome.nix` | GNOME-side dconf only: screen blank at `custom.power.blankAfter` (which is also when Mutter sets logind `IdleHint` — the suspend chain's trigger), lock on blank, gsd-power disabled from sleeping the system |
 
 ### Why a self-owned RTC trigger instead of `suspend-then-hibernate`
 
@@ -372,15 +370,15 @@ existing `hibernate-trigger-fallback` retry path.
 Suspend/hibernate policy lives entirely at the systemd/logind/UPower layer, so it survives swapping GNOME/GDM for another desktop (COSMIC, Hyprland, …):
 
 - **logind** owns lid actions, idle suspend (`IdleAction`), and — via the `hibernate-trigger` hook — the suspend→hibernate chain (`hosts/enterprise-d/power.nix`).
-- **UPower** owns critical-battery hibernate (`criticalPowerAction = "Hibernate"` at 2%, `profiles/desktop/power.nix`). The upower daemon performs the action itself; no DE involvement.
-- The one thing the active session must provide: set the logind session `IdleHint` at ~240 s of inactivity — that hint is what `IdleAction` and the `battery-idle-suspend` watchdog key off. GNOME/Mutter sets it natively at `idle-delay`. Any compositor implementing `ext-idle-notify-v1` (COSMIC, Hyprland, sway) is covered by the `idle-hint` swayidle user service, which skips itself on GNOME (Mutter doesn't speak that protocol).
+- **UPower** owns critical-battery hibernate (`criticalPowerAction = "Hibernate"` at 2%, `modules/power.nix`). The upower daemon performs the action itself; no DE involvement.
+- The one thing the active session must provide: set the logind session `IdleHint` at `custom.power.blankAfter` seconds of inactivity (240 here) — that hint is what `IdleAction` and the `battery-idle-suspend` watchdog key off. GNOME/Mutter sets it natively at `idle-delay`. Any compositor implementing `ext-idle-notify-v1` (COSMIC, Hyprland, sway) is covered by the `idle-hint` swayidle user service, which skips itself on GNOME (Mutter doesn't speak that protocol).
 - Greeter sessions get the hint from the system instead: the `greeter-idle-hint` timer marks any active greeter-class session idle after ~30 s, since login-screen compositors either disable idle tracking (GDM here, deliberately) or can't be relied on for it. `greeter` is a logind session class, so this covers any display manager's login screen unchanged.
 
 Requirements for a replacement DE:
 
 1. Its session must reach `graphical-session.target` in the systemd user manager (GNOME and COSMIC do; Hyprland needs its uwsm/systemd session variant), so the `idle-hint` and `logind-idle-inhibitor` services start.
 2. Its own power manager must be told not to sleep the system, so it never races logind — the GNOME equivalent is the `sleep-inactive-*` keys in `users/thomasga/gnome.nix`.
-3. Screen blank/lock timing stays a per-DE concern; only the `IdleHint` timing (240 s) needs to be kept consistent.
+3. Screen blank/lock timing stays a per-DE concern; only the `IdleHint` timing (`blankAfter`) needs to be kept consistent.
 
 ### Why the idle inhibitor is needed
 

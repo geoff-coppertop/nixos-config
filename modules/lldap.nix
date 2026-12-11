@@ -103,7 +103,7 @@
   # silently running a mismatched script; bump the hash then.
   bootstrapScript = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/lldap/lldap/v${pkgs.lldap.version}/scripts/bootstrap.sh";
-    hash = "sha256-rVpOhrlsdW+lSaATOm05zTIyduUAxHHO7EUX2DouyLE=";
+    hash = "sha256-Ki+9AWQVjdUT9fnVPKgUmHXDl1db4/gq5Uf5zwzQVB0=";
   };
 in {
   options.custom.lldap = {

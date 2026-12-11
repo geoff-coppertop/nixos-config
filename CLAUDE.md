@@ -4,13 +4,15 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## What This Repository Does
 
-A NixOS flake managing **four** machines declaratively — disk layout, OS, hardware, secrets, home-manager user environments, homelab services, and backup policy. Everything is committed; nothing is configured by hand after install.
+A NixOS flake managing **four** machines declaratively — disk layout, OS,
+hardware, secrets, home-manager user environments, homelab services, and backup
+policy. Everything is committed; nothing is configured by hand after install.
 
 | Machine | Type | Arch | Host doc |
 | --- | --- | --- | --- |
 | `enterprise-d` | Framework laptop, full GNOME desktop | `x86_64-linux` | `hosts/enterprise-d/README.md` |
+| `stargazer` | Gaming/sim desktop, NVIDIA, VR | `x86_64-linux` | `hosts/stargazer/README.md` |
 | `reliant` | Gigabyte Brix mini PC, headless homelab server | `x86_64-linux` | `hosts/reliant/README.md` |
-| `holodeck-01` | NixOS on WSL2, headless | `x86_64-linux` | `hosts/holodeck-01/README.md` |
 | `excelsior` | HP EliteDesk 800 G2 Mini headless game server | `x86_64-linux` | `hosts/excelsior/README.md` |
 
 The current user is `thomasga` (Geoffrey Thomas).
@@ -36,6 +38,7 @@ Rules:
 - Read the owning doc before editing files in that domain.
 - Any change to files in a domain updates that domain's doc in the same commit.
 - **A workaround for an upstream bug — a package override, an insecure-package pin, a disabled test, anything patching around behavior that isn't this repo's own — gets a one-line bullet in the owning doc's or host README's `## Known Gotchas` section, in the same commit.** See `docs/architecture.md` § Documenting an Upstream Workaround for the format and the links-only index this feeds.
+- **Never add a `## Known Gotchas` bullet without asking first.** It documents a confirmed workaround for a confirmed upstream bug — not something only suspected, untested, or best-guessed. Put that in a code comment or say it in your own message instead, and ask before writing it into Known Gotchas.
 - **Everything has an owner. Owning is not the same as executing.** An agent owns a doc when it is responsible for keeping it true, independent of who runs the commands in it. Nothing is left unowned on the grounds that "the main session handles it."
 - Never delegate *running* `nixos-rebuild switch`, `nix flake update`, a manual backup, or the installer. Every agent reports the command instead. That rule is about execution and changes nobody's ownership.
 - Do not run `/init`. It regenerates this file wholesale and will undo the structure above. Update the owning `docs/` file instead.

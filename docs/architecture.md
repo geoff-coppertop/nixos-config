@@ -93,6 +93,8 @@ When adding a setting, ask whether it fits an existing file's concern or needs a
 new one. Do not default to the nearest catch-all just because it is already
 imported.
 
+A `custom.*` feature with several concerns becomes a directory: `modules/<feature>/default.nix` declares the option and imports one file per concern, each gated on that option (e.g. `modules/vr/`: `alvr.nix`, `wivrn.nix`).
+
 ## The Aggregator Pattern
 
 Adding a new file is always three steps, in this order, everywhere in the tree:
@@ -211,11 +213,11 @@ The machines currently in this repo are listed in the [root README](../README.md
 | --- | --- |
 | `flake.nix` | Single entry point: inputs, dev shell, checks, apps, `nixosConfigurations`, `homeConfigurations` |
 | `hosts/enterprise-d/` | Framework laptop: hardware scan, disko disk layout, power/hibernate policy |
-| `hosts/holodeck-01/` | NixOS-WSL instance |
+| `hosts/stargazer/` | Gaming/sim desktop: NVIDIA, two-disk disko layout, VR and game-streaming modules |
 | `hosts/excelsior/` | Headless x86_64 game server: DCS World dedicated server + DCS-SRS, second independent DNS instance |
 | `hosts/reliant/` | Gigabyte Brix mini PC: homelab server — DNS, Traefik, Home Assistant, the radio/appliance stack (Zigbee, Z-Wave, Matter, MQTT, ADS-B), and Bambuddy 3D-printer management |
 | `profiles/common/` | Baseline every host gets: nix settings/GC, `system.autoUpgrade`, timezone/locale, kernel, fonts; plus network discovery (avahi/mDNS), the agenix identity path, SSH known-hosts rendering |
-| `profiles/desktop/` | Desktop environment baseline, audio (pipewire), power/idle policy |
+| `profiles/desktop/` | Desktop environment baseline, audio (pipewire) |
 | `profiles/dev/` | Dev tooling: GitHub CLI, container runtime, network tools |
 | `modules/` | `custom.*` feature modules: users, Wi-Fi, backups, btrfs, snapper, secure boot, TPM-LUKS, Steam, homelab services (see the `custom.*` catalogue below) |
 | `modules/udev-rules/` | Verbatim upstream udev rule files loaded via `services.udev.packages` |
@@ -223,7 +225,7 @@ The machines currently in this repo are listed in the [root README](../README.md
 | `users/common/` | Shared opt-in user modules: CLI tools, GUI apps, appearance |
 | `lib/` | `apps.nix`, `checks.nix`, `module-inertness.nix` (the `modules-inert` check), `devshell.nix`, `local-file.nix` (see [§ Local Files As Build Inputs](#local-files-as-build-inputs)), `nas.nix`, `nixos-system.nix`, `ssh-hosts.nix`, `traefik-route.nix`, `trust-printer-ca.nix` (appends a CA to a Bambu-family slicer's bundled `printer.cer`, used by `pkgs/orca-slicer.nix` and `pkgs/bambu-studio.nix`) |
 | `secrets/` | agenix `.age` files (safe to commit) plus `secrets/secrets.nix` (recipient declarations) |
-| `pkgs/` | Custom package builds: `search-light`, `connect-iq-sdk-manager-cli` (`framework-control` moved upstream to nixpkgs), `pywiim` + `home-assistant-wiim` (see [docs/smart-home.md § Wiim](smart-home.md#wiim-community-integration-not-core-linkplay)), `bambuddy` (npm-built frontend + Python backend, consumed by `modules/bambuddy.nix`) |
+| `pkgs/` | Custom package builds: `connect-iq-sdk-manager-cli`, `alvr` (upstream `main` override, consumed by `modules/vr/alvr.nix`), `pywiim` + `home-assistant-wiim` (see [docs/smart-home.md § Wiim](smart-home.md#wiim-community-integration-not-core-linkplay)), `bambuddy` (npm-built frontend + Python backend, consumed by `modules/bambuddy.nix`) |
 | `tools/` | Python provisioning and secret helpers (plus one shell script, `hibernate-test-report.sh`) |
 | `docs/` | This documentation tree |
 
@@ -247,6 +249,7 @@ workarounds can be found and revisited without re-deriving where they live.
 - [`hosts/reliant/README.md` § Known Gotchas](../hosts/reliant/README.md#known-gotchas)
 - [`hosts/excelsior/README.md` § Known Gotchas](../hosts/excelsior/README.md#known-gotchas)
 - [`hosts/enterprise-d/README.md` § Known Gotchas](../hosts/enterprise-d/README.md#known-gotchas)
+- [`hosts/stargazer/README.md` § Known Gotchas](../hosts/stargazer/README.md#known-gotchas)
 - [`docs/desktop.md` § Known Gotchas](desktop.md#known-gotchas)
 - [`docs/homelab-network.md` § Known Gotchas](homelab-network.md#known-gotchas)
 - [`docs/backups.md` § Known Gotchas](backups.md#known-gotchas)
@@ -267,13 +270,14 @@ says what an option does, the host README says what it binds there.
 
 | Option | Declared in | What it does |
 | --- | --- | --- |
+| `custom.power.{blankAfter,lockAfter,suspend.when,suspend.after,battery.criticalAction}` | `modules/power.nix` | Per-host idle policy: screen blank timeout (also the logind IdleHint timing), lock delay after the blank, when an idle machine suspends (`never`/`onBattery`/`always`) and after how long, and UPower's critical-battery action. Inert at the defaults (`suspend.when = "never"`) |
 | `custom.isLaptop` | `modules/is-laptop.nix` | Gates AC-power-sensitive maintenance jobs (NAS backups, auto-upgrade) |
 | `custom.nix.gc.keepGenerations` | `modules/nix-gc.nix` | How many system and home-manager profile generations the weekly nix-gc run keeps (default `10`); lower it on hosts with little disk headroom, such as an SD-card-booted Pi |
 | `custom.users` | `modules/users.nix` | Declares user accounts, groups, and SSH authorized keys |
 | `custom.backups` | `modules/backups.nix` | Per-entry restic backups to the NAS over SMB or NFS; `users.<name>.nas` optionally overrides the host-wide NAS target for one entry |
 | `custom.wifi.enable` | `modules/wifi.nix` | NetworkManager `ensureProfiles` Wi-Fi profiles |
 | `custom.networkDrives` | `modules/network-drives.nix` | Per-user SMB share as a lazy, keyring-free CIFS `x-systemd.automount`; adds GTK bookmarks and Dolphin Places entries |
-| `custom.ssh.identitySecret` | `users/common/` | Names the agenix secret holding a user's SSH login key |
+| `custom.ssh.identityKeyName` | `users/common/` | Names the agenix secret holding a user's SSH login key |
 
 ### Boot, disk, and firmware
 
@@ -294,7 +298,7 @@ says what an option does, the host README says what it binds there.
 | `custom.appearance.darkMode` | System-wide dark mode (home-manager, `users/common/appearance.nix`) |
 | `custom.cli.shell` | Selects which shell the user CLI modules activate |
 | `custom.gaming.enable` | Steam |
-| `custom.vr.enable` | VR runtime support |
+| `custom.vr.enable` | VR streaming: ALVR (via SteamVR, built from upstream `main` in `pkgs/alvr.nix`) and WiVRn (standalone OpenXR runtime) |
 | `custom.bambuSlicer.enable` | Inbound UDP 2021 for OrcaSlicer/Bambu Studio SSDP printer discovery — see [docs/workstation.md](workstation.md#bambu-lab-printer-discovery-ssdp) |
 | `custom.ai.claude.enable` / `custom.ai.copilot.enable` | Claude / GitHub Copilot integration in VS Code |
 | `custom.debugProbes.enable` | udev rules for USB JTAG/SWD probes — see [docs/workstation.md](workstation.md#usb-debug-probes-udev) |
@@ -363,7 +367,6 @@ another container.
 | `disko` | Declarative disk partitioning |
 | `agenix` | Encrypted secrets in git |
 | `lanzaboote` (v1.0.0) | Secure Boot |
-| `nixos-wsl` | NixOS on WSL2 (`holodeck-01`) |
 | `nix-vscode-extensions` | Overlay populating `pkgs.vscode-extensions.*` |
 | `pre-commit` | Lint checks in the dev shell |
 | `dotfiles` | Non-flake pin of the shared fish/git dotfiles repo — see [docs/users.md](users.md#pattern-1-shared-look-and-feel-via-dotfiles) |

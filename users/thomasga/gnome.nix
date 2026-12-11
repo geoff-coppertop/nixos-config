@@ -12,38 +12,21 @@
     if osConfig == null
     then "gnome"
     else osConfig.custom.desktop.environment or "gnome";
+  # custom.power.{blankAfter,lockAfter}; GNOME's own defaults for the
+  # standalone homes.
+  blankAfter =
+    if osConfig == null
+    then 300
+    else osConfig.custom.power.blankAfter;
+  lockAfter =
+    if osConfig == null
+    then 0
+    else osConfig.custom.power.lockAfter;
 in {
   config = lib.mkIf (de == "gnome") {
     home = {
-      file.".config/monitors.xml" = {
-        force = true;
-        text = ''
-          <monitors version="2">
-            <configuration>
-              <logicalmonitor>
-                <x>0</x>
-                <y>0</y>
-                <scale>2</scale>
-                <primary>yes</primary>
-                <monitor>
-                  <monitorspec>
-                    <connector>eDP-1</connector>
-                    <vendor>BOE</vendor>
-                    <product>NE135A1M-NY1</product>
-                    <serial>0x00000000</serial>
-                  </monitorspec>
-                  <mode>
-                    <width>2880</width>
-                    <height>1920</height>
-                    <rate>60.001</rate>
-                  </mode>
-                </monitor>
-              </logicalmonitor>
-            </configuration>
-          </monitors>
-        '';
-      };
-
+      # The laptop-only monitors.xml (internal eDP-1 panel) lives in
+      # users/thomasga/gnome-laptop.nix, imported per-host, not here.
       activation = {
         # Reset the app-folders dconf subtree before home-manager writes the
         # new folder definitions so stale entries don't confuse gnome-shell.
@@ -109,12 +92,11 @@ in {
         enabled-extensions = [
           "blur-my-shell@aunetx"
           "dash-to-dock@micxgx.gmail.com"
-          "eepresetselector@ulville.github.io"
           "just-perfection-desktop@just-perfection"
-          "search-light@icedman.github.com"
+          "tilingshell@ferrarodomenico.com"
         ];
         # Trimmed to daily-use apps. Engineering/Games/Media/System apps live
-        # in app-pane folders; reach them via Activities or <Super>Space.
+        # in app-pane folders; reach them via Activities.
         favorite-apps = [
           "org.gnome.Nautilus.desktop"
           "firefox.desktop"
@@ -126,7 +108,6 @@ in {
       };
 
       # Single input source so the switcher popup never appears.
-      # The <Super>space grab conflict is resolved by clearing wm.keybindings below.
       "org/gnome/desktop/input-sources" = {
         sources = [(lib.hm.gvariant.mkTuple ["xkb" "us"])];
       };
@@ -137,7 +118,9 @@ in {
         folder-children = [
           "Engineering"
           "Games"
+          "Internet"
           "Media"
+          "Office"
           "System"
         ];
       };
@@ -146,13 +129,44 @@ in {
       "org/gnome/desktop/app-folders/folders/Engineering" = {
         name = "Engineering";
         translate = false;
-        apps = ["onshape.desktop" "com.bambulab.BambuStudio.desktop" "qgroundcontrol.desktop" "companion211.desktop" "simulator211.desktop"];
+        apps = [
+          "onshape.desktop"
+          "com.bambulab.BambuStudio.desktop"
+          "BambuStudio.desktop"
+          "com.orcaslicer.OrcaSlicer.desktop"
+          "qgroundcontrol.desktop"
+          "companion211.desktop"
+          "simulator211.desktop"
+          "org.kicad.kicad.desktop"
+          "org.kicad.eeschema.desktop"
+          "org.kicad.pcbnew.desktop"
+          "org.kicad.gerbview.desktop"
+          "org.kicad.bitmap2component.desktop"
+          "org.kicad.pcbcalculator.desktop"
+        ];
       };
       "org/gnome/desktop/app-folders/folders/Games" = {
         name = "Games";
         translate = false;
-        apps = ["steam.desktop" "com.moonlight_stream.Moonlight.desktop" "alvr.desktop"];
+        apps = [
+          "steam.desktop"
+          "com.moonlight_stream.Moonlight.desktop"
+          "alvr.desktop"
+          "io.github.wivrn.wivrn.desktop"
+          "valve-vrmonitor.desktop"
+          "dev.lizardbyte.app.Sunshine.desktop"
+          "dcs.desktop"
+          "net.lutris.Lutris.desktop"
+          "protonup-qt.desktop"
+          "protontricks.desktop"
+          "winetricks.desktop"
+        ];
         categories = ["Game"];
+      };
+      "org/gnome/desktop/app-folders/folders/Internet" = {
+        name = "Internet";
+        translate = false;
+        apps = ["google-chrome.desktop" "discord.desktop"];
       };
       "org/gnome/desktop/app-folders/folders/Media" = {
         name = "Media";
@@ -161,6 +175,17 @@ in {
           "org.gnome.Loupe.desktop"
           "org.gnome.Showtime.desktop"
           "org.gnome.Snapshot.desktop"
+          "com.github.wwmm.easyeffects.desktop"
+        ];
+      };
+      "org/gnome/desktop/app-folders/folders/Office" = {
+        name = "Office";
+        translate = false;
+        apps = [
+          "md.obsidian.Obsidian.desktop"
+          "onlyoffice-desktopeditors.desktop"
+          "drawio.desktop"
+          "excalidraw.desktop"
         ];
       };
       "org/gnome/desktop/app-folders/folders/System" = {
@@ -181,6 +206,8 @@ in {
           "org.gnome.seahorse.Application.desktop"
           "org.gnome.Papers.desktop"
           "btop.desktop"
+          "nvidia-settings.desktop"
+          "org.gnome.ColorProfileViewer.desktop"
         ];
       };
 
@@ -197,30 +224,16 @@ in {
         blur = false;
       };
 
-      # Writing shortcut-search triggers changed::shortcut-search, causing search-light
-      # to re-grab. On first login the wm.keybindings default still holds <Super>space;
-      # home-manager writes wm/keybindings before shell/extensions (alphabetical order),
-      # releasing the conflict, then this key change fires the successful re-grab.
-      "org/gnome/shell/extensions/search-light" = {
-        shortcut-search = ["<Super>space"];
-      };
-
-      "org/gnome/desktop/session" = {
-        # Blank at 4 min. Also the moment Mutter sets the logind session
-        # IdleHint=yes — the trigger the DE-independent suspend chain keys on
-        # (see the idle-hint contract in profiles/desktop/power.nix). Keep in sync
-        # with the 240s swayidle timeout there.
-        idle-delay = lib.gvariant.mkUint32 240;
-      };
+      "org/gnome/desktop/session".idle-delay = lib.gvariant.mkUint32 blankAfter;
 
       "org/gnome/desktop/screensaver" = {
         lock-enabled = true;
-        lock-delay = lib.gvariant.mkUint32 0;
+        lock-delay = lib.gvariant.mkUint32 lockAfter;
       };
 
       # Power policy is DE-independent: logind owns idle suspend and lid
       # (hosts/enterprise-d/power.nix), UPower owns critical battery
-      # (profiles/desktop/power.nix). These keys are the GNOME-side off switch so
+      # (modules/power.nix). These keys are the GNOME-side off switch so
       # gsd-power never competes with that — it also respects application
       # suspend inhibitors (e.g. Firefox "Playing video"), so it could not be
       # trusted to sleep on battery anyway; the battery-idle-suspend watchdog
@@ -228,23 +241,6 @@ in {
       "org/gnome/settings-daemon/plugins/power" = {
         sleep-inactive-battery-type = "nothing";
         sleep-inactive-ac-timeout = 0; # on AC: only blank+lock, no sleep
-      };
-
-      # InputSourceManager reads switch-input-source from org.gnome.desktop.wm.keybindings
-      # and registers it via Main.wm.addKeybinding — that is the Mutter-level grab that
-      # blocks search-light. Clearing it here prevents the registration entirely.
-      "org/gnome/desktop/wm/keybindings" = {
-        switch-input-source = [];
-        switch-input-source-backward = [];
-      };
-
-      # Belt-and-suspenders: also clear the legacy media-keys path and IBus trigger.
-      "org/freedesktop/ibus/general/hotkey" = {
-        triggers = [];
-      };
-      "org/gnome/settings-daemon/plugins/media-keys" = {
-        switch-input-source = [];
-        switch-input-source-backward = [];
       };
 
       "org/gnome/shell/keybindings" = {

@@ -3,10 +3,7 @@
   lib,
   pkgs,
   ...
-}: let
-  search-light = import ../../pkgs/search-light.nix {inherit pkgs;};
-  eepresetselector = import ../../pkgs/eepresetselector.nix {inherit pkgs;};
-in {
+}: {
   config = lib.mkIf (config.custom.desktop.environment == "gnome") {
     environment = {
       gnome.excludePackages = with pkgs; [
@@ -44,11 +41,10 @@ in {
       ];
       systemPackages = with pkgs; [
         gnome-tweaks
-        search-light
-        eepresetselector
         gnomeExtensions.blur-my-shell
         gnomeExtensions.dash-to-dock
         gnomeExtensions.just-perfection
+        gnomeExtensions.tiling-shell
       ];
     };
 
@@ -67,7 +63,7 @@ in {
       #
       # Side effect: the greeter session then never sets logind IdleHint, which
       # would block IdleAction (login-screen auto-suspend) forever. The
-      # greeter-idle-hint timer in profiles/desktop/power.nix compensates by
+      # greeter-idle-hint timer in modules/power.nix compensates by
       # marking any active greeter-class session idle at the system level.
       #
       # idle-activation-enabled=false and lock-enabled=false prevent GDM's screen

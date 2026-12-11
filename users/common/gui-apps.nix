@@ -31,14 +31,7 @@
     google-chrome
     edgetx
     moonlight-qt
-    # -Werror stripped: see docs/desktop.md § Known Gotchas.
-    (qgroundcontrol.overrideAttrs (old: {
-      postPatch =
-        (old.postPatch or "")
-        + ''
-          substituteInPlace QGCCommon.pri --replace-fail "-Werror" "-Wno-error"
-        '';
-    }))
+    qgroundcontrol
     signal-desktop
   ];
 
