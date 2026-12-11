@@ -156,6 +156,7 @@ in {
           "io.github.wivrn.wivrn.desktop"
           "valve-vrmonitor.desktop"
           "dev.lizardbyte.app.Sunshine.desktop"
+          "dcs.desktop"
           "net.lutris.Lutris.desktop"
           "protonup-qt.desktop"
           "protontricks.desktop"

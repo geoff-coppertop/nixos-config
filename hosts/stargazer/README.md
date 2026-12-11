@@ -63,8 +63,10 @@ VAICOM Pro is installed separately (it loads inside VoiceAttack). These live in
 **separate** Wine prefixes and still work, because VAICOM talks to DCS over UDP
 localhost, which crosses prefixes.
 
-1. Run `tools/dcs-bootstrap.sh ~/Downloads/DCS_Updater.exe` — it creates DCS's
-   own Proton prefix and launches the ED updater. Log in and let it download.
+1. Run `tools/dcs-bootstrap.sh ~/Downloads/DCS_World_web.exe` — it creates DCS's
+   own Proton prefix in `/games/dcs/prefix` and runs the ED installer. Log in and
+   let it download, then launch "DCS World" from the app grid. For updates or
+   repairs, pass the installed `DCS_updater.exe` instead.
 2. Install VoiceAttack from Steam (its own Proton prefix).
 3. Install VAICOM Pro; symlink DCS's `Saved Games\DCS\Scripts` into the path it
    writes so it can drop its export hook. VAICOM↔DCS uses UDP ports
