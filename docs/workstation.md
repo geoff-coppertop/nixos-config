@@ -35,10 +35,7 @@ before changing either.
 | `profiles/dev/containers.nix` | Podman with a `docker` shim, tuned for devcontainers |
 | `profiles/dev/tools.nix` | Connect IQ SDK manager and a JDK; enables `custom.binCompat` |
 | `profiles/dev/network-tools.nix` | `dnsutils` — `dig`/`nslookup`/`host` |
-
-`network-tools.nix` exists because `dig` can query a specific resolver and port
-directly (`dig @127.0.0.1 -p 5335` against unbound on `reliant`), which `curl`
-and `getent` cannot do.
+| `profiles/dev/android.nix` | `android-tools` — `adb`, e.g. to sideload the Quest's ALVR client |
 
 ## Containers
 
