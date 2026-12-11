@@ -136,7 +136,7 @@ Separate from the BambuStudio *sidecar* on `reliant` (`custom.bambuddy.slicerSid
 
 Measured presets are built by `easyeffects-eq-preset.nix` from `[type frequency q gain]` filters. The fallback is two keys in EasyEffects' own mutable `easyeffectsrc`, set by a home-manager activation step rather than by owning the file.
 
-Presets switch live from the EasyEffects UI or the `eepresetselector@ulville.github.io` top-panel extension (`pkgs/eepresetselector.nix`, enabled in `users/thomasga/gnome.nix`; default keys `<Control><Super>o`/`i`/`b` cycle output/input presets and toggle bypass).
+Presets switch live from the EasyEffects UI.
 
 ## Known Gotchas
 

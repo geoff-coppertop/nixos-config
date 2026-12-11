@@ -3,9 +3,7 @@
   lib,
   pkgs,
   ...
-}: let
-  eepresetselector = import ../../pkgs/eepresetselector.nix {inherit pkgs;};
-in {
+}: {
   config = lib.mkIf (config.custom.desktop.environment == "gnome") {
     environment = {
       gnome.excludePackages = with pkgs; [
@@ -43,7 +41,6 @@ in {
       ];
       systemPackages = with pkgs; [
         gnome-tweaks
-        eepresetselector
         gnomeExtensions.blur-my-shell
         gnomeExtensions.dash-to-dock
         gnomeExtensions.just-perfection

@@ -22,19 +22,6 @@ top — theme, wallpaper, which optional apps they install — are
 Pruning default desktop applications belongs here, not in per-user config —
 typical candidates are a tour app, a help viewer, bundled games.
 
-`profiles/desktop/gnome.nix` also installs one GNOME Shell extension absent
-from nixpkgs, packaged as its own derivation in `pkgs/` (`fetchFromGitHub`
-pinned to a rev, `glib-compile-schemas`, installed to
-`$out/share/gnome-shell/extensions/<uuid>/`) rather than referenced as
-`pkgs.gnomeExtensions.*`:
-
-- `pkgs/eepresetselector.nix` — a top-panel menu to switch EasyEffects
-  presets, uuid `eepresetselector@ulville.github.io`. Complements the
-  EasyEffects EQ presets in `users/thomasga/easyeffects-*.nix`; enabling the
-  extension itself and its keybindings is per-user (`docs/desktop.md`), same
-  split as every other extension here — this profile only makes the package
-  available.
-
 `modules/power.nix` (`custom.power`, set per host) is one half of the suspend/hibernate
 design; the other half is `hosts/<machine>/power.nix`. They are documented
 together as a single table in
