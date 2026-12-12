@@ -83,6 +83,24 @@ From the [hoggit wiki](https://wiki.hoggitworld.com/view/DCS_on_linux) (March 20
 - **F-16C RWR shows an opaque square over the priority contact.** Re-exporting the texture fixes it but fails the multiplayer integrity check.
 - **AH-64 crashes on load:** the prefix lacks `Segoe UI Symbol` (`seguisym.ttf` in `drive_c/windows/Fonts/`), which you have to source yourself.
 
+## DCS VR benchmarking
+
+`dcs-bench` (`users/thomasga/dcs-bench.nix`) scores a DCS settings change by how often DCS misses a headset refresh. Start the WiVRn dashboard with `env XRT_APP_FRAME_LAG_LOG_AS_LEVEL=warn wivrn-dashboard` so WiVRn logs late frames, connect the headset, then:
+
+```bash
+dcs-bench profile save baseline   # named copy of options.lua; also list, use, diff
+dcs-bench run baseline            # launches DCS; sit in the test scene ≥60 s, then quit
+dcs-bench compare                 # all runs, with each run's options.lua changes
+```
+
+A run launches DCS with `OXR_FRAME_TIMING_SPEW=1`, logs `nvidia-smi` every 500 ms, and stores everything under `~/.local/share/dcs-bench/runs/`. Its headline number, **missed %**, is the share of refreshes where WiVRn's predicted display time jumped by more than one period, i.e. the previous frame was shown again. It scores the longest stretch between load gaps (>1 s without a frame), minus its first 10 s; `dcs-bench analyze <run> --window START:END` re-scores a chosen stretch. The test scene is the F/A-18 on the Supercarrier deck, where the stutter shows. On 2026-12-12 it measured 7.5% missed, 83 fps at 90 Hz, GPU 89% busy and 14.1 GB VRAM.
+
+Open work:
+
+- `analyze` and `compare` are tested against that hand-assembled run; `dcs-bench run` itself has not done a full run yet.
+- `--proton` defaults to `GE-Proton` (newest), like the launcher. GE-Proton11-18 crashed DCS at startup once (`ACCESS_VIOLATION` in `dx11backend.dll`) where 11-17 ran; until that is retested, pass `--proton ~/.local/share/Steam/compatibilitytools.d/GE-Proton11-17-x86_64`.
+- Settings to test one at a time: water, terrain object shadows, volumetric lights, cockpit global illumination.
+
 ## SimHub and SimHaptic
 
 - **SimHub** runs under Proton; install `dotnet48` into its prefix with
