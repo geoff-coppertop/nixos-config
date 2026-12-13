@@ -1,83 +1,84 @@
-{
+let
+  inherit (import ./monitor-layout.nix) dummy lg samsung;
+
+  spec = m: ''
+    <monitorspec>
+      <connector>${m.connector}</connector>
+      <vendor>${m.vendor}</vendor>
+      <product>${m.product}</product>
+      <serial>${m.serial}</serial>
+    </monitorspec>
+  '';
+
+  logical = m: {
+    x,
+    y,
+    primary,
+  }: ''
+    <logicalmonitor>
+      <x>${toString x}</x>
+      <y>${toString y}</y>
+      <scale>1</scale>
+      ${
+      if primary
+      then "<primary>yes</primary>"
+      else ""
+    }
+      <monitor>
+        ${spec m}
+        <mode>
+          <width>${toString m.width}</width>
+          <height>${toString m.height}</height>
+          <rate>${m.rate}</rate>
+        </mode>
+      </monitor>
+    </logicalmonitor>
+  '';
+
+  # Each layout twice: as is, and with the dummy plug connected but disabled,
+  # so windows never land on it. mutter keys layouts by the set of connected
+  # monitors, and thomasga's own file has no layouts that include the dummy.
+  configurations = monitors: ''
+    <configuration>
+      <layoutmode>logical</layoutmode>
+      ${monitors}
+    </configuration>
+    <configuration>
+      <layoutmode>logical</layoutmode>
+      ${monitors}
+      <disabled>
+        ${spec dummy}
+      </disabled>
+    </configuration>
+  '';
+in {
   # The LG (DP-1) is mounted portrait. Declaring that as its panel orientation
   # makes the kernel console and Plymouth draw it upright, and mutter composes
   # monitors.xml rotation on top of it, so DP-1 below is "normal", not "right".
   boot.kernelParams = ["video=DP-1:panel_orientation=right_side_up"];
 
   # mutter's /etc/xdg fallback for accounts with no monitors.xml of their own
-  # (GDM's greeter). Mirrors thomasga's own file, which still wins in-session.
+  # (GDM's greeter) and for monitor sets thomasga's own file lacks.
   environment.etc."xdg/monitors.xml".text = ''
     <monitors version="2">
-      <configuration>
-        <layoutmode>logical</layoutmode>
-        <logicalmonitor>
-          <x>0</x>
-          <y>0</y>
-          <scale>1</scale>
-          <primary>yes</primary>
-          <transform>
-            <rotation>normal</rotation>
-            <flipped>no</flipped>
-          </transform>
-          <monitor>
-            <monitorspec>
-              <connector>DP-1</connector>
-              <vendor>GSM</vendor>
-              <product>LG ULTRAGEAR</product>
-              <serial>206NTNH7S023</serial>
-            </monitorspec>
-            <mode>
-              <width>1440</width>
-              <height>2560</height>
-              <rate>119.998</rate>
-            </mode>
-          </monitor>
-        </logicalmonitor>
-      </configuration>
-      <configuration>
-        <layoutmode>logical</layoutmode>
-        <logicalmonitor>
-          <x>5120</x>
-          <y>0</y>
-          <scale>1</scale>
-          <transform>
-            <rotation>normal</rotation>
-            <flipped>no</flipped>
-          </transform>
-          <monitor>
-            <monitorspec>
-              <connector>DP-1</connector>
-              <vendor>GSM</vendor>
-              <product>LG ULTRAGEAR</product>
-              <serial>206NTNH7S023</serial>
-            </monitorspec>
-            <mode>
-              <width>1440</width>
-              <height>2560</height>
-              <rate>119.998</rate>
-            </mode>
-          </monitor>
-        </logicalmonitor>
-        <logicalmonitor>
-          <x>0</x>
-          <y>600</y>
-          <scale>1</scale>
-          <primary>yes</primary>
-          <monitor>
-            <monitorspec>
-              <connector>DP-2</connector>
-              <vendor>SAM</vendor>
-              <product>Odyssey G91F</product>
-              <serial>HNTYB01526</serial>
-            </monitorspec>
-            <mode>
-              <width>5120</width>
-              <height>1440</height>
-              <rate>143.984</rate>
-            </mode>
-          </monitor>
-        </logicalmonitor>
-      </configuration>
+      ${configurations (logical lg {
+      x = 0;
+      y = 0;
+      primary = true;
+    })}
+      ${configurations (logical samsung {
+      x = 0;
+      y = 0;
+      primary = true;
+    })}
+      ${configurations (logical lg {
+        inherit (lg) x y;
+        primary = false;
+      }
+      + logical samsung {
+        inherit (samsung) x y;
+        primary = true;
+      })}
     </monitors>
   '';
 }

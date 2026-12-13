@@ -9,6 +9,7 @@ in {
     ./disko.nix
     ./secrets.nix
     ./monitors.nix
+    ./stream-display.nix
 
     ../../profiles/common
     ../../profiles/desktop

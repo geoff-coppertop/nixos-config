@@ -145,6 +145,8 @@ VoiceAttack's own PTT is bound to the same physical button inside VoiceAttack.
 
 `custom.gameStreaming.enable` (`modules/game-streaming.nix`) runs nixpkgs' `services.sunshine` with KMS capture, and `thomasga` is in `uinput` for virtual input. Pair from the Apple TV's Moonlight app with "Add Host Manually", then enter its PIN in Sunshine's web UI: the "Sunshine" app-grid icon opens it.
 
+Streams go to an HDMI dummy plug, which `monitors.nix` keeps disabled outside streams. `stream-display.nix` enables it as the primary display at the client's resolution, so the LG and Samsung are never touched and the KVM doesn't matter. Quitting the app in Moonlight disables it again; after a Sunshine crash, run `stream-display stop`.
+
 ## Known Gotchas
 
 - **SteamVR launched via ALVR's `vrmonitor.sh %command%` option runs in the Steam FHS env, not the Steam Runtime, and crashes on libraries nixpkgs' env omits** (Qt xcb plugin, `libSDL2`, CEF's NSS/ATK). `modules/vr/alvr.nix` adds them via `programs.steam.extraPackages`; re-sweep SteamVR's ELF `NEEDED` entries against the FHS rootfs after SteamVR updates.
