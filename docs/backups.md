@@ -28,13 +28,13 @@ Each enabled entry gets its own systemd service (`nas-backup-<name>`) and timer
 (`nas-backup-<name>-timer`). The service:
 
 1. Triggers an automount of the NAS share.
-2. Exits silently if the share is not reachable.
+2. Exits silently if the share is still unreachable after two minutes of retries (a run caught up on resume from suspend starts before the network is back).
 3. Initialises a restic repository if — and only if — one is not already there.
    The check is the presence of `<repo>/config` on the mounted share, and an
    `init` that still reports `config file already exists` is treated as success,
    so a re-run over an existing repository is a no-op rather than a failure.
 4. Canonicalises each configured path with `readlink -f` and backs up the
-   result (default: `/home/<name>`, excluding `.cache`) — see
+   result (default: `/home/<name>`, excluding `.cache` and GNOME's unreadable `.gvfs` mount) — see
    [Symlinked State Directories](#symlinked-state-directories) for why.
 5. Prunes old snapshots according to the retention policy — 7 daily, 4 weekly,
    12 monthly, 3 yearly by default. That progressively reduces granularity over
@@ -337,8 +337,6 @@ live run is what the lock exists to prevent.
 
 - Snapper manages local btrfs snapshots for rollback. It is not involved in NAS
   backups.
-- If SMB is unavailable at boot the automount fails silently, and the next timer
-  invocation retries.
 - The services are `wantedBy = multi-user.target`, so a `nixos-rebuild switch`
   restarts them and starts a backup immediately. Both restic invocations pass
   `--retry-lock 5m`, so a run that overlaps another one waits for the lock

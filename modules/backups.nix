@@ -198,9 +198,19 @@
       script = ''
         set -eu
 
-        mount ${escapeShellArg mountPoint} >/dev/null 2>&1 || true
+        # A run caught up on resume from suspend starts before the network is
+        # back, so give the share two minutes. `mountpoint` is not the test:
+        # the idle automount point is itself an autofs mount.
+        mounted() {
+          findmnt -rn -o FSTYPE -M ${escapeShellArg mountPoint} | grep -qvx autofs
+        }
+        for _ in $(seq 12); do
+          mount ${escapeShellArg mountPoint} >/dev/null 2>&1 || true
+          mounted && break
+          sleep 10
+        done
 
-        if ! mountpoint -q ${escapeShellArg mountPoint}; then
+        if ! mounted; then
           echo "NAS mount ${mountPoint} is unavailable; skipping backup"
           exit 0
         fi
@@ -381,7 +391,8 @@ in {
 
           excludePatterns = mkOption {
             type = types.listOf types.str;
-            default = ["/home/${name}/.cache"];
+            # .gvfs is GNOME's FUSE mount, unreadable even to root.
+            default = ["/home/${name}/.cache" "/home/${name}/.gvfs"];
             description = ''
               restic exclude patterns for this user's backup. Write them against
               the configured `paths`; when a path canonicalises to a different
