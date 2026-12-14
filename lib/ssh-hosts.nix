@@ -12,9 +12,6 @@
   };
   excelsior = {
     aliases = ["excelsior" "excelsior.local"];
-    # mDNS name (avahi publish is enabled in profiles/common/networking.nix);
-    # the bare `excelsior` has no DNS record and never resolved — same bug as
-    # the other hosts, fixed the same way.
     hostName = "excelsior.local";
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHrIHWFlPQ9DIQGG5GrghyYAjmLMmPMQGzw+ML8uNpqr";
     user = "thomasga";
@@ -22,9 +19,6 @@
   };
   reliant = {
     aliases = ["reliant" "reliant.local"];
-    # mDNS name (avahi publish is enabled in profiles/common/networking.nix);
-    # the bare `reliant` has no DNS record and never resolved — same bug as
-    # the other hosts, fixed the same way.
     hostName = "reliant.local";
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHR5Y3Q0/1GiR9iqqJK5C4pUY7CfXgo4qb7HFruMZgdz";
     user = "thomasga";
@@ -33,6 +27,7 @@
   stargazer = {
     aliases = ["stargazer"];
     hostName = "stargazer.local";
+    wakeOnLanMac = "d8:5e:d3:88:19:14";
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILgdQQG3zTkS5jVCFHCSX8W6x84TLIVYsX2V0k+QPmil";
     user = "thomasga";
     userPublicKeys = {

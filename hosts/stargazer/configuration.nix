@@ -10,6 +10,7 @@ in {
     ./secrets.nix
     ./monitors.nix
     ./stream-display.nix
+    ./wake-on-lan.nix
 
     ../../profiles/common
     ../../profiles/desktop

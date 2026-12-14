@@ -523,6 +523,7 @@ has:
 | --- | --- |
 | `hostName` | The SSH hostname to dial — each host's `.local` mDNS name (resolved via avahi; the bare hostname has no DNS record) |
 | `aliases` | Optional short names to expose in SSH config |
+| `wakeOnLanMac` | Optional wired MAC; `ssh <host>` from any client sends it a magic packet and waits up to a minute if it is asleep (`users/thomasga/ssh.nix`) |
 | `publicKey` | The verified SSH **host** public key (server identity); `null` until pinned |
 | `user` | The default SSH username |
 | `userPublicKeys` | Attrset of `<username> = "<login public key>"` enrolled on that machine; `{}` until enrolled |
@@ -548,7 +549,7 @@ Two consumers read it:
   a user is enrolled on a machine, they can log in from it to every other machine
   that declares them.
 
-`excelsior` and `reliant` are pinned; `enterprise-d` and `stargazer` are still `null` pending the out-of-band verification below, so clients prompt on first connect to those two. That is expected, not a fault.
+Only `enterprise-d` is still `null`, pending the out-of-band verification below, so clients prompt on first connect to it.
 
 > **Note:** `modules/ssh-known-hosts.nix` was missing from `modules/default.nix`
 > until it was added alongside `tools/check_orphan_nix.py`. It had never been
