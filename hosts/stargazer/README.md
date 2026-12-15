@@ -65,10 +65,7 @@ localhost, which crosses prefixes.
    33333/33334/33491/33492/44111.
 4. VR: launch DCS through WiVRn, the OpenXR runtime while its server runs (SteamVR otherwise, `users/thomasga/steamvr-openxr.nix`); SteamVR games go through ALVR. Validate voice and VR together last; this stack may need re-tuning after DCS updates.
 
-**VoiceAttack for other games:** its network plugins (VAICOM) reach other apps
-over localhost, but keypress macros only reach apps in its own prefix. Driving a
-different game by keypress needs that game in VoiceAttack's prefix or a second
-VoiceAttack instance.
+**VoiceAttack for other games:** keypress macros only reach apps in its own prefix; network plugins like VAICOM reach any.
 
 ### DCS troubleshooting
 
@@ -101,13 +98,8 @@ Open work:
 
 ## SimHub and SimHaptic
 
-- **SimHub** runs under Proton; install `dotnet48` into its prefix with
-  protontricks. Bass shakers (sound card) and Arduino wind-sim/dashboards work
-  on Linux — the user is in the `dialout` group for serial. Telemetry is UDP.
-- **SimHaptic** (bass-shaker haptics) is a Wine app like the above: UDP
-  telemetry plus a DCS export hook symlinked into `Saved Games`. Route its Wine
-  audio output to the bass-shaker PipeWire sink (`wpctl`/`pactl`), separate from
-  the headset.
+- **SimHub** runs under Proton with `dotnet48` (protontricks); serial devices work via the `dialout` group.
+- **SimHaptic** runs under Wine with a DCS export hook in `Saved Games`; route its audio to the bass-shaker PipeWire sink.
 
 ## Boot Theme
 
@@ -115,11 +107,7 @@ The "circle" theme from pack_1 of [adi1090x/plymouth-themes](https://github.com/
 
 ## SIMAGIC wheelbase
 
-Force feedback is declarative — the out-of-tree `simagic-ff` module
-(`custom.simagic.enable`). It requires wheelbase firmware **post-v159 /
-Simpro v2**, flashed once from Windows or a USB-passthrough VM (Sim Pro Manager
-needs raw USB and does not run under Wine). If Proton does not detect the base
-as a wheel, hint SDL:
+Force feedback is the out-of-tree `simagic-ff` module (`custom.simagic.enable`). It needs wheelbase firmware **post-v159 / Simpro v2**, flashed from Windows or a USB-passthrough VM (Sim Pro Manager doesn't run under Wine). If Proton doesn't see the base as a wheel, hint SDL:
 
 ```bash
 # find the base's VID:PID with lsusb, then, e.g.:
@@ -147,6 +135,6 @@ Streams go to an HDMI dummy plug, which `monitors.nix` keeps disabled outside st
 
 ## Known Gotchas
 
-- **SteamVR launched via ALVR's `vrmonitor.sh %command%` option runs in the Steam FHS env, not the Steam Runtime, and crashes on libraries nixpkgs' env omits** (Qt xcb plugin, `libSDL2`, CEF's NSS/ATK). `modules/vr/alvr.nix` adds them via `programs.steam.extraPackages`; re-sweep SteamVR's ELF `NEEDED` entries against the FHS rootfs after SteamVR updates.
+- **SteamVR launched via `steamvr-alvr %command%` (ALVR's `vrmonitor.sh` launch option) runs in the Steam FHS env, not the Steam Runtime, and crashes on libraries that env lacks:** Qt xcb, `libSDL2` and CEF's NSS/ATK (`programs.steam.extraPackages` in `modules/vr/alvr.nix`), and OpenSSL 1.0 for `vrmonitor`'s Qt, which otherwise segfaults on OpenSSL 3 (`pkgs/steamvr-openssl10.nix`, put on the library path by `modules/vr/steamvr-launch.nix`). Re-sweep SteamVR's ELF `NEEDED` entries against the FHS rootfs after SteamVR updates.
 - **ALVR is built from upstream `main` (`pkgs/alvr.nix`), not nixpkgs' v20.14.1**, whose driver crashes Steam when Steam's watchdog loads it. The Quest needs the matching `v21.0.0-dev17` nightly client APK; drop the override once a release ships the fix (see the comment in `pkgs/alvr.nix`).
 - **`pkgs/alvr.nix` patches `main` for two Linux bugs upstream dropped or never fixed.** Error 303 ("A key component of SteamVR isn't working correctly") is fixed by `alvr-compositor-name.patch`. A latency sawtooth up to ~1.1 s with "Desync detected" and blur on head movement is fixed by `alvr-pose-without-symbols.patch`. Each patch's header gives the cause and how to check it; recheck the pose patch after SteamVR updates. Replace both with Linux direct mode if upstream restores it: #3440 dropped it from `main`, and frozen `master` would also need the unmerged #3425 (right-eye stutter).

@@ -1,6 +1,7 @@
 {lib, ...}: {
   imports = [
     ./alvr.nix
+    ./steamvr-launch.nix
     ./wivrn.nix
   ];
 
