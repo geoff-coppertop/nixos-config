@@ -265,9 +265,7 @@ nothing enrolls keys for you. Verified against the pinned `lanzaboote` rev
 8. Reboot and check `bootctl status | grep -i "secure boot"` shows `enabled (user)`. `enabled (setup)` means the firmware never left Setup Mode; `disabled` means the UEFI toggle is off.
 9. Re-seal each LUKS device to the new state with `--tpm2-pcrs=0,1,3,7` in the step 6 command, then reboot once to confirm it unlocks without a prompt.
 
-Keep copies of Secure Boot key material in a safe recovery location. Bitwarden is
-a reasonable place for the recovery instructions and escrowed material if that
-matches your threat model.
+Keep copies of Secure Boot key material in a safe recovery location.
 
 ## Step 7 — Post-Install Checklist
 

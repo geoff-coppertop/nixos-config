@@ -1,17 +1,8 @@
 {pkgs}:
-# Plymouth boot theme: Framework's animated ASCII-art penguin throbber, with a
-# LUKS password-entry UI (lock icon, entry box, bullet masking, caps-lock
-# indicator) layered on top of the stock bgrt theme's assets.
-#
-# Framework-laptop-specific, so this lives under hosts/enterprise-d/ rather
-# than a shared profile — see docs/architecture.md § Placement Rule.
-#
-# Upstream ships no NixOS packaging, just "copy the theme dir into
-# /usr/share/plymouth/themes/ and run plymouth-set-default-theme -R"; this
-# derivation does the equivalent of that copy into $out so it can be listed in
-# boot.plymouth.themePackages. Only the files framework-penguin.script
-# actually loads are installed — upstream's README.md, penguin-anim.gif, and
-# two unused assets (keyboard.png, keymap-render.png) are left out.
+# Plymouth boot theme: Framework's animated ASCII penguin with a LUKS password-entry UI.
+# Only the files framework-penguin.script loads are installed — upstream's
+# README.md, penguin-anim.gif, and two unused assets (keyboard.png,
+# keymap-render.png) are left out.
 pkgs.stdenv.mkDerivation rec {
   pname = "framework-penguin-plymouth";
   version = "unstable-2026-08-17";
@@ -23,10 +14,7 @@ pkgs.stdenv.mkDerivation rec {
     hash = "sha256-UDPKNntpqKqWwGjby1yi2opeEaqPKDiB2FksPy0BXhA=";
   };
 
-  # Upstream's watermark.png is a hardcoded Fedora wordmark, explicitly
-  # meant to be swapped ("Customizable distro logo") — this is that swap,
-  # for the official NixOS wordmark (icon + text, not just the snowflake
-  # alone) at nixos-artwork's canonical logo/nixos.svg path.
+  # Swaps upstream's Fedora watermark for the NixOS wordmark.
   nixosLogo = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/NixOS/nixos-artwork/master/logo/nixos.svg";
     hash = "sha256-CkPSSxq//epZGbVe/q/0UknmfXLbo0nJ7D0U1rc09o0=";

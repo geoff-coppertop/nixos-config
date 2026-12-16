@@ -83,13 +83,7 @@ connect-iq-sdk-manager device download
 
 ## Plymouth Boot Theme
 
-`enterprise-d` and `stargazer` each have their own Plymouth theme
-configured. Each host's `boot.plymouth.*` settings and packaged theme
-(`hosts/enterprise-d/framework-penguin-plymouth.nix`,
-`hosts/stargazer/circle-plymouth.nix`) are documented in that host's own
-README rather than here — a boot theme is host-specific, not a shared
-`profiles/desktop/` capability, per
-[docs/architecture.md § Placement Rule](architecture.md#placement-rule).
+Boot themes are host-specific, so each host's README documents its own ([enterprise-d](../hosts/enterprise-d/README.md#boot-theme), [stargazer](../hosts/stargazer/README.md#boot-theme)).
 
 ## Bambu Lab Printer Discovery (SSDP)
 
