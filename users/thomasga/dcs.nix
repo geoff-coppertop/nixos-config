@@ -1,8 +1,7 @@
 let
   localFile = import ../../lib/local-file.nix;
 in {
-  # Launcher for the standalone DCS install made by tools/dcs-bootstrap.sh in
-  # /games/dcs/prefix. The icon is the 256px one embedded in DCS.exe.
+  # Launcher for tools/dcs-bootstrap.sh's install; the icon is DCS.exe's own.
   xdg.desktopEntries.dcs = {
     name = "DCS World";
     comment = "Digital Combat Simulator (standalone, via umu/Proton)";

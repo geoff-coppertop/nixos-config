@@ -1,6 +1,5 @@
-# ALVR from upstream `main`: v20.14.1's driver crashes Steam when Steam's
-# watchdog loads it (alvr-org/ALVR#3205, fixed by 45f07415, unreleased). Pinned
-# before main required Rust 1.100; the headset needs the v21.0.0-dev17 client.
+# ALVR from upstream `main` for 45f07415 (alvr-org/ALVR#3205: v20.14.1's driver
+# crashes Steam's watchdog); pinned before main required Rust 1.100.
 {pkgs}: let
   src = pkgs.fetchFromGitHub {
     owner = "alvr-org";
@@ -10,10 +9,9 @@
     hash = "sha256-VlC2tvK1IHiB26BF7EYZ8YnpUsxsuIj+ybkT1eKyLQo=";
   };
 
-  # main builds against FFmpeg n8.1 plus its own patch set (xtask/dependencies.rs),
-  # not the 6.0 nixpkgs' ALVR package uses. Listed by name: globbing the
-  # fetched `src` is import-from-derivation, which `nix flake check --no-build`
-  # can't do. Every file in alvr/xtask/patches at the pinned rev.
+  # main patches FFmpeg n8.1 (xtask/dependencies.rs), not nixpkgs' 6.0: every file
+  # in alvr/xtask/patches at the pinned rev, by name, as globbing `src` is
+  # import-from-derivation, which `nix flake check --no-build` can't do.
   ffmpegPatchNames = [
     "0001-lavu-hwcontext_vulkan-Fix-importing-RGBx-frames-to-C.patch"
     "0002-vaapi_encode-Force-enable-global-header.patch"
@@ -31,8 +29,7 @@ in
     inherit src;
     version = "21.0.0-dev17-unstable-2026-11-22";
 
-    # main's dashboard renders with wgpu, which dlopens libvulkan; without it
-    # in the runpath it finds no adapter and exits.
+    # The dashboard's wgpu dlopens libvulkan; outside the runpath it finds no GPU.
     env =
       old.env
       // {

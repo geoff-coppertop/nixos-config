@@ -1,6 +1,4 @@
-# OpenSSL 1.0 from Valve's Steam Runtime: in the Steam FHS env (ALVR's launch
-# option), vrmonitor's Qt 5.5 falls back to OpenSSL 3 and segfaults. Unpatched:
-# only loaded inside that env, which supplies glibc and zlib.
+# vrmonitor's OpenSSL 1.0 (stargazer README, Known Gotchas); unpatched: the Steam FHS env supplies glibc and zlib.
 {pkgs}:
 pkgs.stdenvNoCC.mkDerivation {
   pname = "steamvr-openssl10";

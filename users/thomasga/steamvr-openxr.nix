@@ -1,6 +1,5 @@
 # SteamVR as the default OpenXR runtime, via the same direct links its "Set as
 # default" button writes; SteamVR did not accept a home-manager-managed link.
-# WiVRn swaps in its own links while its server runs and restores these.
 {
   config,
   lib,
