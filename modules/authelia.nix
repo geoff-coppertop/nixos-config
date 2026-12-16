@@ -27,6 +27,15 @@
   # Authelia's own Home Assistant OIDC integration guide
   # (authelia.com/integration/openid-connect/clients/home-assistant), not
   # guessed.
+  smtp = cfg.notifier.smtp;
+  smtpAddress = builtins.match "(smtp|submission|submissions)://([^:/]+):([0-9]+)/?" smtp.address;
+  smtpEnvelopeFrom = let
+    bracketed = builtins.match ".*<([^>]+)>.*" smtp.sender;
+  in
+    if bracketed == null
+    then smtp.sender
+    else builtins.head bracketed;
+
   homeAssistantOidcClientFile = pkgs.writeText "authelia-oidc-client-home-assistant.yml" ''
     identity_providers:
       oidc:
@@ -237,6 +246,21 @@ in {
         type = types.str;
         description = "Path to an agenix-managed file holding the SMTP AUTH password -- wired via environmentVariables.AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE, same convention as ldap.bindPasswordFile.";
       };
+
+      keepalive = {
+        enable = mkEnableOption "a periodic test email through the notifier's SMTP credential, so a relay that deactivates idle keys (Brevo: 90 days without a sent email) never does";
+
+        recipient = mkOption {
+          type = types.str;
+          description = "Where the keepalive email goes.";
+        };
+
+        schedule = mkOption {
+          type = types.str;
+          default = "monthly";
+          description = "systemd calendar expression for the keepalive timer.";
+        };
+      };
     };
   };
 
@@ -380,6 +404,64 @@ in {
         # auto-generates that from secrets.oidcIssuerPrivateKeyFile above via
         # its own Go-template settingsFile, merged in alongside these.
         settingsFiles = mkIf cfg.oidc.homeAssistant.enable [homeAssistantOidcClientFile];
+      };
+    })
+
+    (mkIf (smtp.enable && smtp.keepalive.enable) {
+      assertions = [
+        {
+          assertion = smtpAddress != null;
+          message = "custom.authelia.notifier.smtp.keepalive needs notifier.smtp.address as smtp://, submission:// or submissions:// with an explicit host:port.";
+        }
+      ];
+
+      systemd.services.authelia-smtp-keepalive = {
+        description = "Send a keepalive email through Authelia's SMTP credential";
+        after = ["network-online.target"];
+        wants = ["network-online.target"];
+        path = [pkgs.coreutils pkgs.msmtp];
+        serviceConfig = {
+          Type = "oneshot";
+          DynamicUser = true;
+          LoadCredential = ["smtp-password:${smtp.passwordFile}"];
+        };
+        script = let
+          scheme = builtins.elemAt smtpAddress 0;
+          tls =
+            if scheme == "smtp"
+            then "off"
+            else "on";
+          starttls =
+            if scheme == "submission"
+            then "on"
+            else "off";
+        in ''
+          printf '%s\n' \
+            'From: ${smtp.sender}' \
+            'To: ${smtp.keepalive.recipient}' \
+            'Subject: Authelia SMTP keepalive (${config.networking.hostName})' \
+            "" \
+            'Keeps the relay credential from being deactivated for inactivity. Safe to ignore.' |
+            msmtp \
+              --host=${builtins.elemAt smtpAddress 1} \
+              --port=${builtins.elemAt smtpAddress 2} \
+              --tls=${tls} \
+              --tls-starttls=${starttls} \
+              --auth=on \
+              --user=${lib.escapeShellArg smtp.username} \
+              --passwordeval="cat \"$CREDENTIALS_DIRECTORY/smtp-password\"" \
+              --from=${lib.escapeShellArg smtpEnvelopeFrom} \
+              -- ${lib.escapeShellArg smtp.keepalive.recipient}
+        '';
+      };
+
+      systemd.timers.authelia-smtp-keepalive = {
+        wantedBy = ["timers.target"];
+        timerConfig = {
+          OnCalendar = smtp.keepalive.schedule;
+          Persistent = true;
+          RandomizedDelaySec = "1h";
+        };
       };
     })
 
