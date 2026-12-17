@@ -12,9 +12,9 @@ Each host declares how it is provisioned in `hosts/<machine>/provision-type`:
 
 | Type | Hosts | Media | Installer |
 | --- | --- | --- | --- |
-| `disko` | `enterprise-d`, `excelsior` | NixOS installer USB | `tools/install.py` runs disko, then `nixos-install` |
+| `disko` | `enterprise-d`, `excelsior`, `stargazer`, `reliant` | NixOS installer USB | `tools/install.py` runs disko, then `nixos-install` |
 | `sd-card` | none currently | SD card | `nix run .#install` builds and flashes the aarch64 SD image |
-| `wsl` | `holodeck-01` | none | Not currently automated — see [hosts/holodeck-01/README.md](../hosts/holodeck-01/README.md) |
+| `wsl` | none currently | none | Not currently automated — the `nixos-wsl` input was dropped along with `holodeck-01`; re-add it before wiring a new WSL host |
 
 `nix run .#install` (`tools/install.py`) presents a machine menu and dispatches
 on that provision type, so the same entry point covers both media paths.
@@ -98,7 +98,6 @@ nixosConfigurations."<machine-name>" = mkNixosSystem {
     # add machine-specific modules as needed:
     # disko.nixosModules.disko            (physical machines with declarative disk layout)
     # lanzaboote.nixosModules.lanzaboote  (Secure Boot)
-    # nixos-wsl.nixosModules.default      (WSL machines)
   ];
 };
 ```
@@ -197,10 +196,12 @@ It prompts for a machine from the menu, then automatically:
 1. Clones the repo to `/tmp/nixos-config` and re-runs itself from there
 2. Enrolls the machine if it is not already enrolled (age identity and SSH host
    key) — prompts inline
-3. Lists disks and prompts for the target device and LUKS passphrase
+3. Lists disks and prompts for a target device per disk the host's
+   `disko.nix` declares (one prompt for most hosts, two for a multi-disk host
+   like stargazer) and the LUKS passphrase
 4. Prompts for an age identity key source (USB drive, file path, or skip)
 5. Secures the live `nixos` session
-6. Runs disko to partition, format, and mount the disk
+6. Runs disko to partition, format, and mount the disk(s)
 7. Copies the repo into `/mnt/etc/nixos/nixos-config`
 8. Installs the age identity key, if provided
 9. Generates Secure Boot keys under `/mnt/etc/secureboot`
@@ -231,15 +232,7 @@ nothing enrolls keys for you. Verified against the pinned `lanzaboote` rev
    Every file should show as signed except ones starting with `kernel-` — that
    one is expected to stay unsigned.
 
-3. **`sbctl` does not know where the keys are by default — point it there
-   explicitly.** Only `autoGenerateKeys`/`autoEnrollKeys` make lanzaboote write
-   `/etc/sbctl/sbctl.conf` (`nix/modules/lanzaboote.nix`:
-   `environment.etc."sbctl/sbctl.conf" = lib.mkIf (cfg.autoGenerateKeys.enable
-   || cfg.autoEnrollKeys.enable) ...`); this repo doesn't set either, so that
-   file never exists here, and a bare `sbctl` invocation silently falls back to
-   its own default, `/var/lib/sbctl` — not `/etc/secureboot`, where this repo's
-   keys actually live. Every `sbctl` command below needs `--config` pointed at
-   a file with the right paths:
+3. **Point `sbctl` at `/etc/secureboot` explicitly.** lanzaboote only writes `/etc/sbctl/sbctl.conf` when `autoGenerateKeys`/`autoEnrollKeys` is set, so a bare `sbctl` silently uses `/var/lib/sbctl` instead:
 
    ```bash
    printf 'keydir: /etc/secureboot/keys\nguid: /etc/secureboot/GUID\n' | sudo tee /tmp/sbctl.conf
@@ -262,23 +255,17 @@ nothing enrolls keys for you. Verified against the pinned `lanzaboote` rev
    documented case), add `--firmware-builtin` too, to keep those keys for
    vendor firmware updates — confirmed in lanzaboote's own
    `docs/getting-started/enable-secure-boot.md`.
-6. Turn Secure Boot enforcement on in UEFI.
-7. Reboot and verify:
+6. **If TPM2 already unlocks LUKS, unseal it from PCRs first.** TPM unlock is sealed to PCRs `0,1,3,7`, and enabling Secure Boot changes PCR 7 (and the UEFI change can move PCR 1), so the next boot would ask for the passphrase, which a Bluetooth keyboard can't type in the initrd. For each LUKS device, re-seal with no PCRs until step 9:
 
    ```bash
-   bootctl status | grep -i "secure boot"
+   sudo systemd-cryptenroll /dev/disk/by-partlabel/<partlabel> --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=
    ```
 
-   Expect `Secure Boot: enabled (user)`. `enabled (setup)` means the firmware
-   never left Setup Mode; `disabled` means the UEFI toggle itself is still
-   off. Both read the same firmware `SecureBoot` EFI variable that the
-   lanzaboote UEFI stub checks at boot (`rust/uefi/stub/src/thin.rs`) — if the
-   stub warns `Secure Boot is not active!` on boot, this command will not show
-   `enabled (user)` either; they can't disagree.
+7. Turn Secure Boot on in UEFI, and decline any offer to restore factory keys.
+8. Reboot and check `bootctl status | grep -i "secure boot"` shows `enabled (user)`. `enabled (setup)` means the firmware never left Setup Mode; `disabled` means the UEFI toggle is off.
+9. Re-seal each LUKS device to the new state with `--tpm2-pcrs=0,1,3,7` in the step 6 command, then reboot once to confirm it unlocks without a prompt.
 
-Keep copies of Secure Boot key material in a safe recovery location. Bitwarden is
-a reasonable place for the recovery instructions and escrowed material if that
-matches your threat model.
+Keep copies of Secure Boot key material in a safe recovery location.
 
 ## Step 7 — Post-Install Checklist
 
@@ -472,18 +459,6 @@ the nightly `nix-gc` timer.
 If the host runs Zigbee2MQTT and/or Z-Wave JS, they start up using the keys
 created during enrollment — no further extraction step is needed.
 
-## WSL Hosts (`holodeck-01`)
+## WSL Hosts
 
-Fresh WSL bootstrap is **not currently available**. `install.py`'s WSL flow
-(fetch NixOS-WSL, `wsl --import`, apply the flake) was pulled out of the Python
-tooling rewrite pending real validation — unlike the disko flow, it had never
-been run end to end. It will return in a follow-up once there is an environment
-to validate it against, or may not return at all if WSL usage here winds down as
-expected.
-
-If you need to bootstrap a **new** WSL machine before that lands, ask first
-rather than reaching for old instructions — nothing in this repo currently
-automates it.
-
-Rebuilding the existing instance is unaffected — see
-[hosts/holodeck-01/README.md](../hosts/holodeck-01/README.md).
+No WSL host currently exists — `holodeck-01` was decommissioned and the `nixos-wsl` flake input removed along with it. Fresh WSL bootstrap was never automated in the first place (`install.py`'s WSL flow was pulled out of the Python tooling rewrite pending real validation). Re-adding `nixos-wsl` to `flake.nix` is step zero before wiring up a new WSL machine; ask first rather than reaching for old instructions.

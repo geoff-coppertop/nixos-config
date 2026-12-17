@@ -18,26 +18,11 @@ top — theme, wallpaper, which optional apps they install — are
 | `profiles/desktop/gnome.nix` | GNOME, GDM, system-wide dconf, and pruning of unwanted default applications — active only when `custom.desktop.environment = "gnome"` (declared in `modules/desktop.nix`) |
 | `profiles/desktop/printing.nix` | CUPS printing — DE-independent, always on |
 | `profiles/desktop/audio.nix` | pipewire with ALSA/Pulse compatibility and rtkit |
-| `profiles/desktop/power.nix` | logind idle/suspend policy, UPower critical-battery hibernate, AC and remote-session detection |
 
 Pruning default desktop applications belongs here, not in per-user config —
 typical candidates are a tour app, a help viewer, bundled games.
 
-`profiles/desktop/gnome.nix` also installs two GNOME Shell extensions absent
-from nixpkgs, each packaged as its own derivation in `pkgs/` (`fetchFromGitHub`
-pinned to a rev, `glib-compile-schemas`, installed to
-`$out/share/gnome-shell/extensions/<uuid>/`) rather than referenced as
-`pkgs.gnomeExtensions.*`:
-
-- `pkgs/search-light.nix` — an app-search launcher.
-- `pkgs/eepresetselector.nix` — a top-panel menu to switch EasyEffects
-  presets, uuid `eepresetselector@ulville.github.io`. Complements the
-  EasyEffects EQ presets in `users/thomasga/easyeffects.nix`; enabling the
-  extension itself and its keybindings is per-user (`docs/desktop.md`), same
-  split as every other extension here — this profile only makes the package
-  available.
-
-`profiles/desktop/power.nix` is one half of this machine's suspend/hibernate
+`modules/power.nix` (`custom.power`, set per host) is one half of the suspend/hibernate
 design; the other half is `hosts/<machine>/power.nix`. They are documented
 together as a single table in
 [hosts/enterprise-d/README.md](../hosts/enterprise-d/README.md) — read both
@@ -50,10 +35,7 @@ before changing either.
 | `profiles/dev/containers.nix` | Podman with a `docker` shim, tuned for devcontainers |
 | `profiles/dev/tools.nix` | Connect IQ SDK manager and a JDK; enables `custom.binCompat` |
 | `profiles/dev/network-tools.nix` | `dnsutils` — `dig`/`nslookup`/`host` |
-
-`network-tools.nix` exists because `dig` can query a specific resolver and port
-directly (`dig @127.0.0.1 -p 5335` against unbound on `reliant`), which `curl`
-and `getent` cannot do.
+| `profiles/dev/android.nix` | `android-tools` — `adb`, e.g. to sideload the Quest's ALVR client |
 
 ## Containers
 
@@ -101,13 +83,7 @@ connect-iq-sdk-manager device download
 
 ## Plymouth Boot Theme
 
-`enterprise-d` is currently the only host with a Plymouth theme configured.
-Its `boot.plymouth.*` settings and the packaged theme
-(`hosts/enterprise-d/framework-penguin-plymouth.nix`) are documented in
-[hosts/enterprise-d/README.md § Boot Theme](../hosts/enterprise-d/README.md#boot-theme)
-rather than here — it is Framework-laptop-specific, not a shared
-`profiles/desktop/` capability, per
-[docs/architecture.md § Placement Rule](architecture.md#placement-rule).
+Boot themes are host-specific, so each host's README documents its own ([enterprise-d](../hosts/enterprise-d/README.md#boot-theme), [stargazer](../hosts/stargazer/README.md#boot-theme)).
 
 ## Bambu Lab Printer Discovery (SSDP)
 

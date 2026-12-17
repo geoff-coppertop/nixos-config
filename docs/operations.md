@@ -163,16 +163,6 @@ unreachable host is not a failure on its own — bring it up and re-run with
 `--only <host>`. If every host named by `--only` is unreachable, the run exits
 non-zero without building anything.
 
-**`holodeck-01` is the exception.** It is a WSL distro with no SSH-reachable
-remote path, so `deploy-all` never probes or attempts to reach it — it builds it
-unconditionally like any
-other host and prints the manual command as a closing reminder. Run that inside
-the WSL distro:
-
-```bash
-sudo nixos-rebuild switch --flake .#holodeck-01
-```
-
 The per-host commands below remain valid for one-off or edge-case use — a host
 that is down, a machine you are sitting at, or when you don't want the full
 fleet build:
@@ -180,7 +170,6 @@ fleet build:
 | Machine | Command | Where to run |
 | --- | --- | --- |
 | `enterprise-d` | `sudo nixos-rebuild switch --flake .#enterprise-d` | On `enterprise-d` |
-| `holodeck-01` | `sudo nixos-rebuild switch --flake .#holodeck-01` | Inside the WSL distro |
 | `excelsior` | `nixos-rebuild switch --flake .#excelsior --target-host thomasga@excelsior.local --sudo` | Any machine with SSH and Nix |
 | `reliant` | `nixos-rebuild switch --flake .#reliant --target-host thomasga@reliant.local --sudo` | Any machine with SSH and Nix |
 | `enterprise-d` (remote) | `nixos-rebuild switch --flake .#enterprise-d --target-host thomasga@enterprise-d.local --sudo` | Any machine with SSH and Nix |
@@ -279,7 +268,6 @@ sudo ss -tulpn | sort -k5
 ```bash
 # x86_64 machines — build natively
 nix build .#nixosConfigurations.enterprise-d.config.system.build.toplevel
-nix build .#nixosConfigurations.holodeck-01.config.system.build.toplevel
 
 # aarch64-linux — no host currently uses this architecture. If one is added,
 # it needs binfmt emulation or a native/remote aarch64 builder, e.g.:

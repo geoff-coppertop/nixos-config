@@ -34,7 +34,6 @@ appear only for users who choose them.
 | `profiles/desktop/gnome.nix` | GNOME, GDM, system dconf settings — active only when `custom.desktop.environment = "gnome"` |
 | `profiles/desktop/printing.nix` | CUPS printing, DE-independent |
 | `profiles/desktop/audio.nix` | pipewire |
-| `profiles/desktop/power.nix` | logind idle inhibitor |
 | `modules/gaming.nix` | Steam |
 | `profiles/common/base.nix` | Core system policy |
 | `flake.nix` | Unfree package policy needed by Chrome, Steam, and Bambu Studio |
@@ -42,7 +41,7 @@ appear only for users who choose them.
 | `users/thomasga/desktop.nix` | Opts `thomasga` into that shared GUI set on desktop machines |
 | `users/thomasga/desktop-common.nix` | DE-neutral home bits: wallpaper decode, avatar, Steam-shortcut cleanup, launcher hygiene — loaded regardless of the selected desktop |
 | `users/thomasga/vscode.nix` | VS Code through home-manager rather than the system profile |
-| `users/thomasga/easyeffects.nix` | EasyEffects EQ for the Framework 13 speakers |
+| `users/thomasga/easyeffects*.nix` | EasyEffects service plus per-host speaker EQ presets (Framework 13, Kanto YU4) |
 | `users/thomasga/orca-slicer.nix` | OrcaSlicer, the 3D-print slicer GUI |
 | `users/thomasga/bambu-studio.nix` | Bambu Studio, the 3D-print slicer GUI, from nixpkgs |
 | `users/thomasga/kicad.nix` | KiCad, the EDA suite, from nixpkgs |
@@ -87,6 +86,8 @@ examples.
 System-wide dark mode is `custom.appearance.darkMode`, defined in
 `users/common/appearance.nix`.
 
+App-grid folders (Engineering, Games, Internet, Media, Office, System) are listed by `.desktop` ID in `users/thomasga/gnome.nix`; a new GUI app gets added to one there, and an unwanted launcher entry is hidden with a `noDisplay` override in `users/thomasga/desktop-common.nix`. GNOME supports only one level of folders, and IDs not installed on a host are ignored, so one list serves every host.
+
 ## draw.io And Obsidian
 
 `users/thomasga/drawio.nix` installs `pkgs.drawio` (the standalone draw.io
@@ -126,39 +127,16 @@ nixpkgs' `orca-slicer` references its icon by theme name, not a path, and ships 
 
 Separate from the BambuStudio *sidecar* on `reliant` (`custom.bambuddy.slicerSidecar.bambuStudio`): a headless CLI image for Bambuddy's server-side slicing, no GUI, no shared config with this desktop package.
 
-## EasyEffects (Framework Speaker EQ)
+## EasyEffects (Speaker And Headset EQ)
 
-`users/thomasga/easyeffects.nix` enables `services.easyeffects` (home-manager)
-as a per-user systemd service, sitting on top of pipewire
-(`profiles/desktop/audio.nix`) to globally EQ the Framework 13's thin,
-down-firing speakers. It relies on `programs.dconf.enable = true`, already set
-system-wide by `profiles/desktop/gnome.nix`.
+`users/thomasga/easyeffects.nix` enables `services.easyeffects` (home-manager) over pipewire (`profiles/desktop/audio.nix`; needs `programs.dconf.enable`, set by `profiles/desktop/gnome.nix`). Presets follow the output device: the HyperX headset has an EasyEffects autoload rule on every host (`easyeffects-hyperx-cloud-iii.nix`: AutoEq's Cloud III Wireless EQ, the closest measured model to this Cloud III **S**; the rule is keyed by the dongle's serial), and every other output falls back to the host's speaker preset, which each host's `home/thomasga.nix` picks by importing one module:
 
-Four community presets from
-[ceiphr/ee-framework-presets](https://github.com/ceiphr/ee-framework-presets)
-(`gracefu`, `kieran_levin`, `lappy_mctopface`, `philonmetal`) are fetched with
-`pkgs.fetchurl`, pinned to a commit and content-hashed, and written straight to
-`xdg.dataFile."easyeffects/output/<name>.json"` — matching the pattern used
-elsewhere in this repo for third-party sources (`pkgs/search-light.nix`,
-`pkgs/framework-control.nix`) rather than vendoring a copy of someone else's
-files into git. To pick up an upstream preset change, bump the `rev` and the
-corresponding `hash` in `users/thomasga/easyeffects.nix` together.
+- **enterprise-d** — `easyeffects-framework.nix`: four [ceiphr/ee-framework-presets](https://github.com/ceiphr/ee-framework-presets) presets for the Framework 13's down-firing speakers, fetched pinned and hashed (bump `rev` and each `hash` together). `lappy_mctopface` (on-lap) is the default; `kieran_levin` (on-table) is the alternative. The "louder" variants are left out: upstream notes ~1ms artifacts on pause/play.
+- **stargazer** — `easyeffects-kanto-yu4.nix`: spinorama.org's Harman-optimised auto-EQ for the Kanto YU Passive 4, transcribed (its raw download link 404s). The Framework presets made these speakers tinny (−18 dB low shelf at 101 Hz).
 
-`lappy_mctopface` (tuned for on-lap use) loads at login via
-`services.easyeffects.preset`; `kieran_levin` (flat, tuned for on-a-table use)
-is the recommended alternative. Switch between them anytime from the
-EasyEffects UI's preset dropdown — the daemon reloads without a rebuild. The
-repo's "louder" preset variants were intentionally left out: upstream notes
-they can introduce ~1ms audio artifacts on pause/play.
+Measured presets are built by `easyeffects-eq-preset.nix` from `[type frequency q gain]` filters. The fallback is two keys in EasyEffects' own mutable `easyeffectsrc`, set by a home-manager activation step rather than by owning the file.
 
-`users/thomasga/gnome.nix` also lists
-`"eepresetselector@ulville.github.io"` in `enabled-extensions`, turning on the
-top-panel preset switcher packaged in `pkgs/eepresetselector.nix` (see
-`docs/workstation.md` for the packaging side) — a faster way to swap between
-the four presets above than opening the EasyEffects UI. Its default
-keybindings (`<Control><Super>o`/`i`/`b` to cycle output/input presets and
-toggle global bypass) don't collide with anything else this repo sets, so no
-per-extension dconf settings block was added; defaults are left as-is.
+Presets switch live from the EasyEffects UI.
 
 ## Known Gotchas
 
@@ -167,7 +145,6 @@ per-extension dconf settings block was added; defaults are left as-is.
   process (SIGTRAP); no upstream issue is cited, just "until fixed upstream" —
   see `users/thomasga/vscode.nix:34`.
 - **Signal's `.desktop` entry launches with `--disable-gpu`.** Same amdgpu crash as VS Code above, worked around by overriding the upstream entry; no upstream issue cited — see `users/common/gui-apps.nix`.
-- **QGroundControl is built with `-Werror` stripped.** Upstream v4.4.5 hardcodes `-Werror` for GCC in `QGCCommon.pri`, and the newer GCC in nixpkgs warns on its sources (e.g. `-Wcalloc-transposed-args`), failing the build; no upstream issue cited — see `users/common/gui-apps.nix`. Drop the override once nixpkgs builds it clean.
 - **OrcaSlicer's `.desktop` entry is overridden to set `icon` to a store
   path.** Upstream references its icon by theme name and ships no scalable
   SVG; hicolor lookup by name doesn't resolve through the home-manager

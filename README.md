@@ -9,7 +9,7 @@ nothing is configured by hand after install.
 | Machine | Type | Arch | Entrypoint | Host doc |
 | --- | --- | --- | --- | --- |
 | `enterprise-d` | Framework laptop | `x86_64-linux` | `hosts/enterprise-d/configuration.nix` | [README](hosts/enterprise-d/README.md) |
-| `holodeck-01` | NixOS on WSL2 | `x86_64-linux` | `hosts/holodeck-01/configuration.nix` | [README](hosts/holodeck-01/README.md) |
+| `stargazer` | Gaming/sim desktop, NVIDIA | `x86_64-linux` | `hosts/stargazer/configuration.nix` | [README](hosts/stargazer/README.md) |
 | `excelsior` | HP EliteDesk 800 G2 Mini game server | `x86_64-linux` | `hosts/excelsior/configuration.nix` | [README](hosts/excelsior/README.md) |
 | `reliant` | Gigabyte GB-BXi5-4200 "Brix" mini PC, homelab server | `x86_64-linux` | `hosts/reliant/configuration.nix` | [README](hosts/reliant/README.md) |
 

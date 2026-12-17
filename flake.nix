@@ -18,11 +18,6 @@
     nix-vscode-extensions.url = "github:nix-community/nix-vscode-extensions";
     nix-vscode-extensions.inputs.nixpkgs.follows = "nixpkgs";
 
-    nixos-wsl = {
-      url = "github:nix-community/NixOS-WSL/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.1.0";
       inputs = {
@@ -48,7 +43,6 @@
     agenix,
     lanzaboote,
     nix-vscode-extensions,
-    nixos-wsl,
     dotfiles,
     ...
   }: let
@@ -219,11 +213,12 @@
         ];
       };
 
-      "holodeck-01" = mkNixosSystem {
+      "stargazer" = mkNixosSystem {
         system = "x86_64-linux";
         extraModules = [
-          ./hosts/holodeck-01
-          nixos-wsl.nixosModules.default
+          ./hosts/stargazer
+          {home-manager.users.thomasga.programs.firefox.configPath = ".mozilla/firefox";}
+          disko.nixosModules.disko
         ];
       };
 
@@ -250,12 +245,11 @@
         machine = "enterprise-d";
         hostSystem = "x86_64-linux";
       };
-      "thomasga@holodeck-01" = mkHomeConfig {
+      "thomasga@stargazer" = mkHomeConfig {
         user = "thomasga";
-        machine = "holodeck-01";
+        machine = "stargazer";
         hostSystem = "x86_64-linux";
       };
-
       "thomasga@excelsior" = mkHomeConfig {
         user = "thomasga";
         machine = "excelsior";
