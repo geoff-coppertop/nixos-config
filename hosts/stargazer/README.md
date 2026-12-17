@@ -15,7 +15,7 @@ Gaming and sim desktop: Ryzen 5800X3D, 64 GB RAM, RTX 4080 Super, 1 TB + 2 TB NV
 ## Hardware Notes
 
 - **GPU:** NVIDIA open kernel modules (`hardware.nvidia.open = true`) — the
-  recommended path for Ada. 32-bit GL for Proton/SteamVR comes from
+  recommended path for Ada. 32-bit GL for Proton comes from
   `custom.gaming.enable`.
 - **Disks:** disk 1 (1 TB) is NixOS root/home (LUKS → LVM → 16 GB swap + btrfs `@`/`@home`); disk 2 (2 TB) is the game library at `/games` (LUKS → btrfs). Both share the install passphrase. No hibernation, so no resume device.
 
@@ -134,7 +134,3 @@ VoiceAttack's own PTT is bound to the same physical button inside VoiceAttack.
 Streams go to an HDMI dummy plug, which `monitors.nix` keeps disabled outside streams. `stream-display.nix` enables it as the primary display at the client's resolution, so the LG and Samsung are never touched and the KVM doesn't matter. Quitting the app in Moonlight disables it again; after a Sunshine crash, run `stream-display stop`.
 
 ## Known Gotchas
-
-- **SteamVR launched via `steamvr-alvr %command%` (ALVR's `vrmonitor.sh` launch option) runs in the Steam FHS env, not the Steam Runtime, and crashes on libraries that env lacks:** Qt xcb, `libSDL2` and CEF's NSS/ATK (`programs.steam.extraPackages` in `modules/vr/alvr.nix`), and OpenSSL 1.0 for `vrmonitor`'s Qt, which otherwise segfaults on OpenSSL 3 (`pkgs/steamvr-openssl10.nix`, put on the library path by `modules/vr/steamvr-launch.nix`). Re-sweep SteamVR's ELF `NEEDED` entries against the FHS rootfs after SteamVR updates.
-- **ALVR is built from upstream `main` (`pkgs/alvr.nix`), not nixpkgs' v20.14.1**, whose driver crashes Steam when Steam's watchdog loads it. The Quest needs the matching `v21.0.0-dev17` nightly client APK; drop the override once a release ships the fix (see the comment in `pkgs/alvr.nix`).
-- **`pkgs/alvr.nix` patches `main` for two Linux bugs upstream dropped or never fixed.** Error 303 ("A key component of SteamVR isn't working correctly") is fixed by `alvr-compositor-name.patch`. A latency sawtooth up to ~1.1 s with "Desync detected" and blur on head movement is fixed by `alvr-pose-without-symbols.patch`. Each patch's header gives the cause and how to check it; recheck the pose patch after SteamVR updates. Replace both with Linux direct mode if upstream restores it: #3440 dropped it from `main`, and frozen `master` would also need the unmerged #3425 (right-eye stutter).

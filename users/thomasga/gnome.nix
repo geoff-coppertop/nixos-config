@@ -151,9 +151,7 @@ in {
         apps = [
           "steam.desktop"
           "com.moonlight_stream.Moonlight.desktop"
-          "alvr.desktop"
           "io.github.wivrn.wivrn.desktop"
-          "valve-vrmonitor.desktop"
           "dev.lizardbyte.app.Sunshine.desktop"
           "dcs.desktop"
           "net.lutris.Lutris.desktop"
