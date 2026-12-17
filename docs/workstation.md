@@ -101,13 +101,6 @@ loaded via `services.udev.packages` — **not** `services.udev.extraRules`. The
 module also creates the `plugdev` group, the rules' `GROUP="plugdev"` fallback,
 and `thomasga` is a member of it via `hosts/enterprise-d/configuration.nix`.
 
-The rules file is embedded into its builder via `lib/local-file.nix`, not a
-bare `${./udev-rules/69-probe-rs.rules}` interpolation — see
-[docs/architecture.md § Local Files As Build Inputs](architecture.md#local-files-as-build-inputs).
-Any new static asset added under `profiles/dev/` or `profiles/desktop/`
-(another udev rule, a config file copied into a builder) needs the same
-treatment.
-
 ### Why `services.udev.packages` and not `extraRules`
 
 This file's own name matters. It is called `69-probe-rs.rules` upstream
@@ -141,3 +134,9 @@ no way to grant this access from inside the container image.
 
 With the ordering fixed, a fresh `nixos-rebuild switch` plus a normal plug-in of
 the probe is enough — no manual `udevadm trigger` or replug workaround.
+
+## 8BitDo Ultimate Software
+
+`custom.eightBitDo.enable` (`modules/eight-bitdo.nix`) installs 8BitDo Ultimate Software V2, 8BitDo's Windows app for controller firmware and settings, as `8bitdo-ultimate-software` plus a desktop entry. It runs in plain Wine from nixpkgs, in its own prefix under `~/.local/share/8bitdo-ultimate-software/`, which the launcher rebuilds when Wine changes, with winebus's SDL backend off so the app can open the controllers as raw HID. A `uaccess` rule (`modules/udev-rules/70-8bitdo.rules`, ordered as in [§ USB Debug Probes](#why-servicesudevpackages-and-not-extrarules)) gives the seat user every 8BitDo `hidraw` node, including the bootloader a firmware update reboots into. To update a wireless dongle's firmware, start the app with the controller off, so the dongle shows up as itself.
+
+`pkgs/8bitdo-ultimate-software.nix` pins one release zip by version and hash. To move to a new release, change `version` and update `hash` from the mismatch error the build reports.

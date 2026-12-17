@@ -51,6 +51,8 @@ Steam + Proton covers ACC, F1 25, Le Mans Ultimate, Ghost of Tsushima, Last
 Caretaker, Derail Valley, Parkitect, and Stormworks with no per-title config.
 DCS is the exception below.
 
+8BitDo controller firmware and settings: `8bitdo-ultimate-software` ([docs/workstation.md](../../docs/workstation.md#8bitdo-ultimate-software)).
+
 ## DCS, VoiceAttack, VAICOM
 
 DCS is the standalone Eagle Dynamics build; VoiceAttack is the Steam build;

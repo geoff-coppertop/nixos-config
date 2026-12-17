@@ -28,6 +28,7 @@ in {
     gaming.enable = true;
     vr.enable = true;
     wineGaming.enable = true;
+    eightBitDo.enable = true;
     gameStreaming.enable = true;
     # A desktop: blank at 15 min, lock 1 min after that (so waking from the
     # blank doesn't ask for a password), suspend 20 min after the blank.
