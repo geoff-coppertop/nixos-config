@@ -497,6 +497,10 @@ in {
         username = "b96cce001@smtp-brevo.com";
         sender = "Authelia <no-reply@coppertop.ca>";
         passwordFile = "/run/agenix/authelia/smtp-password";
+        keepalive = {
+          enable = true;
+          recipient = "geoff.coppertop+keepalive@gmail.com";
+        };
       };
     };
 

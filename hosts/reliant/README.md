@@ -91,9 +91,7 @@ for the full design.
   is also a self-service, one-time UI step (Authelia's own portal,
   `auth.coppertop.ca`, prompts for it on first login) — not something this
   repo can pre-provision.
-- **Password-reset email** is live via Brevo (`custom.authelia.notifier.smtp`,
-  credential at `authelia/smtp-password` — see § Secrets), confirmed
-  end-to-end.
+- **Password-reset email** is live via Brevo (`custom.authelia.notifier.smtp`, credential `authelia/smtp-password`, § Secrets). `notifier.smtp.keepalive` mails `geoff.coppertop+keepalive@gmail.com` monthly so Brevo never deactivates the idle key.
 
 ### Ports
 

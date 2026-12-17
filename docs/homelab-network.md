@@ -167,10 +167,7 @@ later.
     user (nixpkgs' instance-name-derived user for
     `services.authelia.instances.main`) — the agenix secret's `owner` needs
     to be set to that, not root.
-  - Password-reset/identity-verification emails go over real SMTP
-    (`custom.authelia.notifier.smtp`) via Brevo's transactional relay when
-    enabled; otherwise Authelia falls back to `notifier.filesystem` (writes
-    to a local file, dev/test only).
+  - Password-reset/identity-verification emails go over Brevo SMTP (`custom.authelia.notifier.smtp`), else `notifier.filesystem` (dev/test). Brevo deactivates an SMTP key after 90 days without a sent email, so `notifier.smtp.keepalive` sends one on a timer (`authelia-smtp-keepalive.timer`, monthly by default).
   - Session storage is the in-memory provider (no Redis) — sessions don't
     survive an Authelia restart. Acceptable for this deployment's scale; a
     Redis-backed session store is a future option if that becomes annoying.
