@@ -47,9 +47,7 @@ No keyfile — it uses the install passphrase and TPM (above). Permissions are d
 
 ## Games
 
-Steam + Proton covers ACC, F1 25, Le Mans Ultimate, Ghost of Tsushima, Last
-Caretaker, Derail Valley, Parkitect, and Stormworks with no per-title config.
-DCS is the exception below.
+Steam + Proton covers ACC, F1 25, Le Mans Ultimate, Ghost of Tsushima, Last Caretaker, Derail Valley, Parkitect, and Stormworks with no per-title config; DCS is the exception below, and Known Gotchas lists per-title launch options.
 
 ## DCS, VoiceAttack, VAICOM
 
@@ -135,6 +133,7 @@ Streams go to an HDMI dummy plug, which `monitors.nix` keeps disabled outside st
 
 ## Known Gotchas
 
+- **STAR WARS Galactic Racer** needs the Steam launch option `VKD3D_CONFIG=no_descriptor_heap %command%`: with vkd3d-proton's default descriptor heap, NVIDIA 620 drivers fault (Xid 13 `SKEDCHECK23_CONSTANT_BUFFER_SIZE`) once shaders finish compiling ([Proton#10228](https://github.com/ValveSoftware/Proton/issues/10228)).
 - **SteamVR launched via `steamvr-alvr %command%` (ALVR's `vrmonitor.sh` launch option) runs in the Steam FHS env, not the Steam Runtime, and crashes on libraries that env lacks:** Qt xcb, `libSDL2` and CEF's NSS/ATK (`programs.steam.extraPackages` in `modules/vr/alvr.nix`), and OpenSSL 1.0 for `vrmonitor`'s Qt, which otherwise segfaults on OpenSSL 3 (`pkgs/steamvr-openssl10.nix`, put on the library path by `modules/vr/steamvr-launch.nix`). Re-sweep SteamVR's ELF `NEEDED` entries against the FHS rootfs after SteamVR updates.
 - **ALVR is built from upstream `main` (`pkgs/alvr.nix`), not nixpkgs' v20.14.1**, whose driver crashes Steam when Steam's watchdog loads it. The Quest needs the matching `v21.0.0-dev17` nightly client APK; drop the override once a release ships the fix (see the comment in `pkgs/alvr.nix`).
 - **`pkgs/alvr.nix` patches `main` for two Linux bugs upstream dropped or never fixed.** Error 303 ("A key component of SteamVR isn't working correctly") is fixed by `alvr-compositor-name.patch`. A latency sawtooth up to ~1.1 s with "Desync detected" and blur on head movement is fixed by `alvr-pose-without-symbols.patch`. Each patch's header gives the cause and how to check it; recheck the pose patch after SteamVR updates. Replace both with Linux direct mode if upstream restores it: #3440 dropped it from `main`, and frozen `master` would also need the unmerged #3425 (right-eye stutter).
