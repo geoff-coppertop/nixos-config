@@ -58,7 +58,7 @@ docs/         the documentation above
   because it is already imported — see
   [docs/architecture.md](docs/architecture.md#one-file-per-concern).
 - Nix must pass `alejandra`, `statix`, and `deadnix`; Markdown must pass
-  `markdownlint`. Run `nix develop -c pre-commit run --all-files` before pushing.
+  `markdownlint`; CI checks both.
 - Never create files under `secrets/` by hand. Use
   `nix run .#secret-edit -- <file>`.
 - CI runs the same lint and eval checks plus a native build of all three hosts.
