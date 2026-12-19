@@ -6,7 +6,7 @@
 }: let
   inherit (lib) mkEnableOption mkIf;
 in {
-  options.custom.gaming.enable = mkEnableOption "Steam, Proton GE, and Moonlight game streaming";
+  options.custom.gaming.enable = mkEnableOption "Steam, GE-Proton and proton-cachyos, and Moonlight game streaming";
 
   config = mkIf config.custom.gaming.enable {
     environment.systemPackages = with pkgs; [
@@ -27,7 +27,7 @@ in {
       steam = {
         enable = true;
         remotePlay.openFirewall = true;
-        extraCompatPackages = with pkgs; [proton-ge-bin];
+        extraCompatPackages = with pkgs; [proton-ge-bin proton-cachyos-bin];
       };
     };
   };

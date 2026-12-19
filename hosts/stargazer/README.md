@@ -47,7 +47,7 @@ No keyfile — it uses the install passphrase and TPM (above). Permissions are d
 
 ## Games
 
-Steam + Proton covers ACC, F1 25, Le Mans Ultimate, Ghost of Tsushima, Last Caretaker, Derail Valley, Parkitect, and Stormworks with no per-title config; DCS is the exception below, and Known Gotchas lists per-title launch options.
+Steam + Proton covers ACC, Le Mans Ultimate, Ghost of Tsushima, Last Caretaker, Derail Valley, Parkitect, and Stormworks with no per-title config; DCS is the exception below, and Known Gotchas lists per-title launch options. F1 25 does not start: EA Javelin anti-cheat blocks Proton.
 
 ## DCS, VoiceAttack, VAICOM
 
