@@ -91,11 +91,7 @@ The remaining helpers in `tools/` are run directly:
 
 ## Applying Changes
 
-Always lint before rebuilding — it catches option renames and formatting errors
-before the build fails partway through a switch:
-
 ```bash
-nix develop -c pre-commit run --all-files
 sudo nixos-rebuild switch --flake .#enterprise-d
 ```
 
@@ -227,9 +223,7 @@ firewall rules, new user accounts — require a wheel-gated `nixos-rebuild switc
 
 ## Validation Commands
 
-Run these before switching on a real machine. They work on any Linux or WSL host
-with Nix installed; `nixos-rebuild` itself only makes sense on NixOS or from a
-NixOS installer environment.
+CI runs these on every push; run one locally only to reproduce a CI failure. They work on any Linux or WSL host with Nix installed.
 
 ```bash
 nix develop -c pre-commit run --all-files
@@ -238,7 +232,7 @@ nix eval .#nixosConfigurations."enterprise-d".config.age.identityPaths --json
 nix build .#nixosConfigurations."enterprise-d".config.system.build.toplevel
 ```
 
-Then apply on the target NixOS system:
+Apply on the target NixOS system:
 
 ```bash
 sudo nixos-rebuild dry-activate --flake .#enterprise-d

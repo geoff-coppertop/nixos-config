@@ -135,7 +135,6 @@ home-manager.users.alice.imports = [./home/alice.nix];
 **7. Apply:**
 
 ```bash
-nix develop -c pre-commit run --all-files
 sudo nixos-rebuild switch --flake .#<machine>
 ```
 

@@ -35,7 +35,7 @@ before changing either.
 | `profiles/dev/containers.nix` | Podman with a `docker` shim, tuned for devcontainers |
 | `profiles/dev/tools.nix` | Connect IQ SDK manager and a JDK; enables `custom.binCompat` |
 | `profiles/dev/network-tools.nix` | `dnsutils` — `dig`/`nslookup`/`host` |
-| `profiles/dev/android.nix` | `android-tools` — `adb`, e.g. to sideload the Quest's ALVR client |
+| `profiles/dev/android.nix` | `android-tools` — `adb` |
 
 ## Containers
 
