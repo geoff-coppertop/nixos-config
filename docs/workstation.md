@@ -4,12 +4,7 @@ What a workstation-class machine provides: a graphical environment
 (`profiles/desktop/`) and a development toolchain (`profiles/dev/`), plus the system
 modules backing them.
 
-This is machine capability, not personal preference — it is what the host *can
-do*, decided when the machine is defined. `hosts/reliant/configuration.nix` not
-importing `profiles/desktop` is that decision in action. A person's own settings on
-top — theme, wallpaper, which optional apps they install — are
-[docs/desktop.md](desktop.md). The layering rule is
-[docs/architecture.md § Placement Rule](architecture.md#placement-rule).
+This is machine capability, not personal preference — what the host *can do*, decided when the machine is defined. A person's own settings on top — theme, wallpaper, optional apps — are [docs/desktop.md](desktop.md). The layering rule is [docs/architecture.md § Placement Rule](architecture.md#placement-rule).
 
 ## What `profiles/desktop/` Provides
 
@@ -38,8 +33,7 @@ before changing either.
 
 `profiles/dev/containers.nix` runs Podman with `dockerCompat`, so tooling that
 shells out to `docker` — notably the VS Code devcontainer CLI — works
-unmodified. Four settings there are load-bearing and were each set against a
-real failure:
+unmodified. Three settings there are load-bearing, each set against a real failure:
 
 - **`localhost` first in `registries.search`.** Podman must resolve
   locally-built images (tagged `localhost/<name>`) before querying external
@@ -131,9 +125,7 @@ the *host's* udev grants `thomasga` — through `plugdev` group membership and t
 rules' `TAG+="uaccess"` ACL — is exactly what the container process gets. There is
 no way to grant this access from inside the container image.
 
-With the ordering fixed, a fresh `nixos-rebuild switch` plus a normal plug-in of
-the probe is enough — no manual `udevadm trigger` or replug workaround.
-
 ## Known Gotchas
 
 - **`services.printing.package` patches CUPS 2.4.20.** Its temporary-queue creation gives every DNS-SD printer the device URI `://`, so none can be added; see the code comment in `profiles/desktop/printing.nix`.
+- **`services.printing.browsed.package` patches cups-browsed 2.1.1.** It deletes a printer's queue as soon as its DNS-SD services are withdrawn (e.g. on resume) and doesn't re-create it if the printer can't be reached yet; see the code comment in `profiles/desktop/printing.nix`.
