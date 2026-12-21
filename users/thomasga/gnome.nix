@@ -28,14 +28,6 @@ in {
       # The laptop-only monitors.xml (internal eDP-1 panel) lives in
       # users/thomasga/gnome-laptop.nix, imported per-host, not here.
       activation = {
-        # Reset the app-folders dconf subtree before home-manager writes the
-        # new folder definitions so stale entries don't confuse gnome-shell.
-        resetAppFolders = lib.hm.dag.entryBefore ["dconfSettings"] ''
-          if [ -n "''${DBUS_SESSION_BUS_ADDRESS:-}" ] || [ -S "/run/user/$(id -u)/bus" ]; then
-            ${pkgs.dconf}/bin/dconf reset -f /org/gnome/desktop/app-folders/ || true
-          fi
-        '';
-
         # Pin every folder to page 1. Without this, gnome-shell's saved
         # app-picker-layout pushes folders onto page 2 or off the visible pages.
         pinAppFoldersToPageOne = lib.hm.dag.entryAfter ["dconfSettings"] ''
@@ -151,9 +143,7 @@ in {
         apps = [
           "steam.desktop"
           "com.moonlight_stream.Moonlight.desktop"
-          "alvr.desktop"
           "io.github.wivrn.wivrn.desktop"
-          "valve-vrmonitor.desktop"
           "dev.lizardbyte.app.Sunshine.desktop"
           "dcs.desktop"
           "net.lutris.Lutris.desktop"
