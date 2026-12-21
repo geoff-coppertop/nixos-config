@@ -2,6 +2,7 @@
 # OpenVR games at xrizer, once the Quest connects: connect before the game.
 {lib, ...}: {
   imports = [
+    ./lmu-proton.nix
     ./wivrn.nix
   ];
 

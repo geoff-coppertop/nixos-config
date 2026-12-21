@@ -48,16 +48,11 @@ Steam + Proton covers ACC, Le Mans Ultimate, Ghost of Tsushima, Last Caretaker, 
 
 ## DCS, VoiceAttack, VAICOM
 
-DCS is the standalone Eagle Dynamics build; VoiceAttack is the Steam build;
-VAICOM Pro is installed separately (it loads inside VoiceAttack). These live in
-**separate** Wine prefixes and still work, because VAICOM talks to DCS over UDP
-localhost, which crosses prefixes.
+DCS is the standalone Eagle Dynamics build; VoiceAttack is the Steam build; VAICOM Pro is installed separately (it loads inside VoiceAttack). These live in **separate** Wine prefixes and still work, because VAICOM talks to DCS over UDP localhost, which crosses prefixes.
 
 1. Run `tools/dcs-bootstrap.sh install ~/Downloads/DCS_World_web.exe` to create the prefix in `/games/dcs/prefix` and run ED's installer; its header lists the `update`, `repair` and `cleanup` modes.
 2. Install VoiceAttack from Steam (its own Proton prefix).
-3. Install VAICOM Pro; symlink DCS's `Saved Games\DCS\Scripts` into the path it
-   writes so it can drop its export hook. VAICOM↔DCS uses UDP ports
-   33333/33334/33491/33492/44111.
+3. Install VAICOM Pro; symlink DCS's `Saved Games\DCS\Scripts` into the path it writes so it can drop its export hook. VAICOM↔DCS uses UDP ports 33333/33334/33491/33492/44111.
 4. VR: start WiVRn before DCS (why: `modules/vr/default.nix`). Validate voice and VR together last; this stack may need re-tuning after DCS updates.
 
 **VoiceAttack for other games:** keypress macros only reach apps in its own prefix; network plugins like VAICOM reach any.
@@ -66,9 +61,7 @@ localhost, which crosses prefixes.
 
 From the [hoggit wiki](https://wiki.hoggitworld.com/view/DCS_on_linux) (March 2026), minus the fixes `tools/dcs-bootstrap.sh` applies:
 
-- **"Authorization error 500" on login.** DCS checks the system clock against
-  the timezone reported for your IP. If the clock is off, fix it before
-  retrying — this is not a DCS or Wine bug.
+- **"Authorization error 500" on login.** DCS checks the system clock against the timezone reported for your IP. If the clock is off, fix it before retrying — this is not a DCS or Wine bug.
 - **A controller doesn't show up in DCS** but does in a controller tester: udev isn't tagging it as a joystick. Add a `services.udev.extraRules` rule for its `idVendor`/`idProduct` setting `ENV{ID_INPUT_JOYSTICK}="1"`; the SIMAGIC base doesn't need one.
 - **F-16C RWR shows an opaque square over the priority contact.** Re-exporting the texture fixes it but fails the multiplayer integrity check.
 - **AH-64 crashes on load:** the prefix lacks `Segoe UI Symbol` (`seguisym.ttf` in `drive_c/windows/Fonts/`), which you have to source yourself.
@@ -131,5 +124,6 @@ Streams go to an HDMI dummy plug, which `monitors.nix` keeps disabled outside st
 ## Known Gotchas
 
 - **House of the Dying Sun** needs the Steam launch option `TZ=America/Regina %command%`: its Unity 5.4 runtime renders black (`Can't get timezone name` in its `output_log.txt`) on `America/Edmonton`, which Proton's Wine cannot map since Alberta moved to permanent UTC−6 on 2026-11-01. Regina is UTC−6 year-round, so local time stays right.
+- **Le Mans Ultimate in VR** needs the `GE-Proton10-34-LMU-hid_fixes-vr-bcrypt` compatibility tool (`modules/vr/lmu-proton.nix`) and that build's `files/lib/wine/x86_64-windows/d3dx11_43.dll` copied over `compatdata/2399420/pfx/drive_c/windows/system32/d3dx11_43.dll`: Wine's d3dx can't load the game's `.cur` VR cursor (`VRUI.cpp … D3DX11CreateTextureFromMemory … FATAL!!!` in `UserData/Log/trace*.txt`, [Proton#7512](https://github.com/ValveSoftware/Proton/issues/7512)), the build's builtin DLL works around it, and the prefix's native Microsoft copy overrides that builtin.
 - **The 32-bit WiVRn client (`wivrn32` in `modules/vr/wivrn.nix`) drops `android-tools` from `buildInputs`:** nixpkgs keeps it even with `clientLibOnly`, where only the dashboard's `adb` would use it, and `pkgsi686Linux.android-tools` fails to build (bundled BoringSSL: "x86 assembly requires SSE2"). Drop the override once nixpkgs makes it conditional.
 - **STAR WARS Galactic Racer** needs the Steam launch option `VKD3D_CONFIG=no_descriptor_heap %command%`: with vkd3d-proton's default descriptor heap, NVIDIA 620 drivers fault (Xid 13 `SKEDCHECK23_CONSTANT_BUFFER_SIZE`) once shaders finish compiling ([Proton#10228](https://github.com/ValveSoftware/Proton/issues/10228)).
