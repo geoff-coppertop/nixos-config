@@ -52,8 +52,7 @@ no `custom.*` set and fails any whose `config` isn't inert. Importing all
 profiles would not be safe: they apply config on import, so an aggregator would
 apply every profile to whichever host imported it, and adding a profile would
 change that host without anyone choosing to. "Profile" is NixOS's own term for
-a preset bundle of settings; see `nixpkgs/nixos/modules/profiles/`. "Role" is
-not a NixOS concept and this repo no longer uses it.
+a preset bundle of settings; see `nixpkgs/nixos/modules/profiles/`.
 
 ## Placement Rule
 
@@ -124,10 +123,6 @@ that cannot fail is worth nothing. It runs the checker against small fixture
 trees under a tempdir rather than this repo, so it cannot leave a stray file
 staged here, and it also runs as both a pre-commit hook and a flake check
 (`orphanNixSelfTest`) rather than something run once by hand and forgotten.
-
-This check covers reachability, not whether a module's config is gated —
-`lib/module-inertness.nix` (§ Layers, above) is what catches an ungated
-module.
 
 ## Local Files As Build Inputs
 
@@ -242,10 +237,9 @@ reading the code without the doc.
 
 ## Known Workarounds
 
-Index of every doc that carries a `## Known Gotchas` section. Links only, by
-design: the text stays in one place and this list exists so the set of active
-workarounds can be found and revisited without re-deriving where they live.
+Index of every doc that carries a `## Known Gotchas` section; links only.
 
+- [`docs/architecture.md` § Known Gotchas](#known-gotchas)
 - [`hosts/reliant/README.md` § Known Gotchas](../hosts/reliant/README.md#known-gotchas)
 - [`hosts/excelsior/README.md` § Known Gotchas](../hosts/excelsior/README.md#known-gotchas)
 - [`hosts/enterprise-d/README.md` § Known Gotchas](../hosts/enterprise-d/README.md#known-gotchas)
@@ -253,14 +247,12 @@ workarounds can be found and revisited without re-deriving where they live.
 - [`docs/desktop.md` § Known Gotchas](desktop.md#known-gotchas)
 - [`docs/homelab-network.md` § Known Gotchas](homelab-network.md#known-gotchas)
 - [`docs/backups.md` § Known Gotchas](backups.md#known-gotchas)
+- [`docs/workstation.md` § Known Gotchas](workstation.md#known-gotchas)
 
 ## Custom Options
 
 Modules expose behavior through `custom.*` options rather than direct NixOS
 options, so a host configuration reads as a list of intents.
-
-Every `custom.*` option is declared under `modules/` — that is the module/profile
-test from § Layers applied consistently, with no exceptions today.
 
 Which ports an enabled option actually makes a host bind is recorded per host,
 in that host's own `hosts/<machine>/README.md` port table — the catalogue here
@@ -399,3 +391,7 @@ The current package/kernel baseline is set by the `nixpkgs` input in
 `flake.nix`. Changing it — including moving to a different branch — uses the
 same mechanism as a routine flake update; see
 [docs/operations.md § Monthly flake input update](operations.md#monthly-flake-input-update).
+
+## Known Gotchas
+
+- **`services.avahi.settings` turns off `server.use-ipv6` and `publish.publish-aaaa-on-ipv4` on every host.** avahi 0.8 takes its own looped-back probe as a conflict when an IPv6 address is withdrawn mid-probe, renaming the host to `<host>-2`; see the code comment in `profiles/common/networking.nix`.

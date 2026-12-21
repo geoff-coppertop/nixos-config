@@ -19,9 +19,6 @@ top — theme, wallpaper, which optional apps they install — are
 | `profiles/desktop/printing.nix` | CUPS printing — DE-independent, always on |
 | `profiles/desktop/audio.nix` | pipewire with ALSA/Pulse compatibility and rtkit |
 
-Pruning default desktop applications belongs here, not in per-user config —
-typical candidates are a tour app, a help viewer, bundled games.
-
 `modules/power.nix` (`custom.power`, set per host) is one half of the suspend/hibernate
 design; the other half is `hosts/<machine>/power.nix`. They are documented
 together as a single table in
@@ -123,11 +120,6 @@ on every first-ever enumeration of a device, since our `TAG+="uaccess"`
 assignment would run too late to be seen. `services.udev.packages` preserves each
 file's own name in `/etc/udev/rules.d/`, restoring the intended ordering.
 
-This bug is easy to miss because re-triggering an already-enumerated device
-"fixes" it — the tag persists in that device's udev database entry from an
-earlier pass — making it look like an intermittent timing race rather than a
-deterministic ordering bug.
-
 ### Why the rules must live on the host
 
 Embedded-dev devcontainers (e.g. `helicopter-collective`) do not create their own
@@ -141,3 +133,7 @@ no way to grant this access from inside the container image.
 
 With the ordering fixed, a fresh `nixos-rebuild switch` plus a normal plug-in of
 the probe is enough — no manual `udevadm trigger` or replug workaround.
+
+## Known Gotchas
+
+- **`services.printing.package` patches CUPS 2.4.20.** Its temporary-queue creation gives every DNS-SD printer the device URI `://`, so none can be added; see the code comment in `profiles/desktop/printing.nix`.
