@@ -12,6 +12,7 @@ This is machine capability, not personal preference — what the host *can do*, 
 | --- | --- |
 | `profiles/desktop/gnome.nix` | GNOME, GDM, system-wide dconf, and pruning of unwanted default applications — active only when `custom.desktop.environment = "gnome"` (declared in `modules/desktop.nix`) |
 | `profiles/desktop/printing.nix` | CUPS printing — DE-independent, always on |
+| `profiles/desktop/tiling-shell.nix` | Overlay patching `gnomeExtensions.tiling-shell` (monitor names, per-monitor layout lists) — see Known Gotchas |
 | `profiles/desktop/audio.nix` | pipewire with ALSA/Pulse compatibility and rtkit |
 
 `modules/power.nix` (`custom.power`, set per host) is one half of the suspend/hibernate
@@ -92,12 +93,7 @@ loaded via `services.udev.packages` — **not** `services.udev.extraRules`. The
 module also creates the `plugdev` group, the rules' `GROUP="plugdev"` fallback,
 and `thomasga` is a member of it via `hosts/enterprise-d/configuration.nix`.
 
-The rules file is embedded into its builder via `lib/local-file.nix`, not a
-bare `${./udev-rules/69-probe-rs.rules}` interpolation — see
-[docs/architecture.md § Local Files As Build Inputs](architecture.md#local-files-as-build-inputs).
-Any new static asset added under `profiles/dev/` or `profiles/desktop/`
-(another udev rule, a config file copied into a builder) needs the same
-treatment.
+The rules file is embedded via `lib/local-file.nix`, not a bare path interpolation, as is any new static asset under `profiles/dev/` or `profiles/desktop/` — see [docs/architecture.md § Local Files As Build Inputs](architecture.md#local-files-as-build-inputs).
 
 ### Why `services.udev.packages` and not `extraRules`
 
@@ -116,16 +112,11 @@ file's own name in `/etc/udev/rules.d/`, restoring the intended ordering.
 
 ### Why the rules must live on the host
 
-Embedded-dev devcontainers (e.g. `helicopter-collective`) do not create their own
-USB device nodes. They bind-mount the host's `/dev/bus/usb` into the container
-(via `devcontainer.json`'s `mounts`) and rely on `--userns=keep-id` to map the
-container user to the host user's UID. Permission checks on that bind mount are
-enforced by the kernel against the same device node the host owns, so whatever
-the *host's* udev grants `thomasga` — through `plugdev` group membership and the
-rules' `TAG+="uaccess"` ACL — is exactly what the container process gets. There is
-no way to grant this access from inside the container image.
+Embedded-dev devcontainers bind-mount the host's `/dev/bus/usb` and rely on `--userns=keep-id`, so permission checks hit the host's own device node: whatever host udev grants `thomasga` (`plugdev`, the `TAG+="uaccess"` ACL) is what the container gets.
 
 ## Known Gotchas
 
 - **`services.printing.package` patches CUPS 2.4.20.** Its temporary-queue creation gives every DNS-SD printer the device URI `://`, so none can be added; see the code comment in `profiles/desktop/printing.nix`.
 - **`services.printing.browsed.package` patches cups-browsed 2.1.1.** It deletes a printer's queue as soon as its DNS-SD services are withdrawn (e.g. on resume) and doesn't re-create it if the printer can't be reached yet; see the code comment in `profiles/desktop/printing.nix`.
+- **`gnomeExtensions.tiling-shell` 18.0 loses panel-menu monitor names.** A layouts redraw re-labels rows "Monitor N"; patched in `profiles/desktop/tiling-shell.nix`, upstream PR <https://github.com/domferr/tilingshell/pull/651>.
+- **`gnomeExtensions.tiling-shell` has no per-monitor layout list.** Patched so the panel menu, Snap Assist and layout cycling show only the `layouts` ids in `~/.config/tiling-shell/monitors.json` for a matching monitor; see `profiles/desktop/tiling-shell.nix`, upstream issue <https://github.com/domferr/tilingshell/issues/357>.

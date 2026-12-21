@@ -8,5 +8,6 @@
     ./audio.nix
     ./gnome.nix
     ./printing.nix
+    ./tiling-shell.nix
   ];
 }

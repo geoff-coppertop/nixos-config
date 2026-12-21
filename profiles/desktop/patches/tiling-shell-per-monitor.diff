@@ -1,0 +1,161 @@
+diff --git a/components/layoutSwitcher/layoutSwitcher.js b/components/layoutSwitcher/layoutSwitcher.js
+index 4d648a9..f2bad54 100755
+--- a/components/layoutSwitcher/layoutSwitcher.js
++++ b/components/layoutSwitcher/layoutSwitcher.js
+@@ -1,5 +1,6 @@
+ import LayoutButton from "../../indicator/layoutButton.js";
+ import GlobalState from "../../utils/globalState.js";
++import { layoutsForMonitor } from "../../utils/monitorLayouts.js";
+ import Settings from "../../settings/settings.js";
+ import { St, Clutter } from "../../gi/ext.js";
+ import {
+@@ -66,7 +67,7 @@ const _LayoutSwitcherPopup = class _LayoutSwitcherPopup extends SwitcherPopup.Sw
+   _action;
+   _backwardAction;
+   constructor(action, backwardAction, enableScaling) {
+-    super(GlobalState.get().layouts);
++    super(layoutsForMonitor(global.display.focus_window?.get_monitor() ?? Main.layoutManager.primaryIndex, GlobalState.get().layouts));
+     this._action = action;
+     this._backwardAction = backwardAction;
+     const monitorScalingFactor = enableScaling ? getMonitorScalingFactor(this._getCurrentMonitorIndex()) : void 0;
+@@ -82,9 +83,11 @@ const _LayoutSwitcherPopup = class _LayoutSwitcherPopup extends SwitcherPopup.Sw
+       this._getCurrentMonitorIndex(),
+       global.workspaceManager.get_active_workspace_index()
+     );
+-    this._selectedIndex = GlobalState.get().layouts.findIndex(
++    this._selectedIndex = this._items.findIndex(
+       (lay) => lay.id === selectedLay.id
+     );
++    if (this._selectedIndex < 0)
++      this._selectedIndex = backward ? 0 : this._items.length - 1;
+     if (backward) this._select(this._previous());
+     else this._select(this._next());
+   }
+diff --git a/components/snapassist/snapAssist.js b/components/snapassist/snapAssist.js
+index f4987af..5d8f95d 100755
+--- a/components/snapassist/snapAssist.js
++++ b/components/snapassist/snapAssist.js
+@@ -4,6 +4,7 @@ import SnapAssistLayout from "./snapAssistLayout.js";
+ import Tile from "../layout/Tile.js";
+ import Settings from "../../settings/settings.js";
+ import GlobalState from "../../utils/globalState.js";
++import { layoutsForMonitor } from "../../utils/monitorLayouts.js";
+ import SignalHandling from "../../utils/signalHandling.js";
+ import {
+   buildMarginOf,
+@@ -26,7 +27,7 @@ const _SnapAssistContent = class _SnapAssistContent extends St.BoxLayout {
+   _blur;
+   _snapAssistantThreshold;
+   _snapAssistantAnimationTime;
+-  constructor(container) {
++  constructor(container, monitorIndex) {
+     super({
+       name: "snap_assist_content",
+       xAlign: Clutter.ActorAlign.CENTER,
+@@ -70,12 +71,12 @@ const _SnapAssistContent = class _SnapAssistContent extends St.BoxLayout {
+         this._applyStyle();
+       }
+     );
+-    this._setLayouts(GlobalState.get().layouts);
++    this._setLayouts(layoutsForMonitor(monitorIndex, GlobalState.get().layouts));
+     this._signals.connect(
+       GlobalState.get(),
+       GlobalState.SIGNAL_LAYOUTS_CHANGED,
+       () => {
+-        this._setLayouts(GlobalState.get().layouts);
++        this._setLayouts(layoutsForMonitor(monitorIndex, GlobalState.get().layouts));
+       }
+     );
+     this.connect("destroy", () => this._signals.disconnect());
+@@ -296,13 +297,13 @@ registerGObjectClass(_SnapAssistContent, {
+ let SnapAssistContent = _SnapAssistContent;
+ const _SnapAssist = class _SnapAssist extends St.Widget {
+   _content;
+-  constructor(parent, workArea, scalingFactor) {
++  constructor(parent, workArea, scalingFactor, monitorIndex) {
+     super();
+     parent.add_child(this);
+     this.workArea = workArea;
+     this.set_clip(0, 0, workArea.width, workArea.height);
+     if (scalingFactor) enableScalingFactorSupport(this, scalingFactor);
+-    this._content = new SnapAssistContent(this);
++    this._content = new SnapAssistContent(this, monitorIndex);
+   }
+
+   set workArea(newWorkArea) {
+diff --git a/components/tilingsystem/tilingManager.js b/components/tilingsystem/tilingManager.js
+index 210b117..2e70c76 100755
+--- a/components/tilingsystem/tilingManager.js
++++ b/components/tilingsystem/tilingManager.js
+@@ -129,7 +129,8 @@ class TilingManager {
+     this._snapAssist = new SnapAssist(
+       Main.uiGroup,
+       this._workArea,
+-      monitorScalingFactor
++      monitorScalingFactor,
++      monitor.index
+     );
+   }
+
+diff --git a/indicator/defaultMenu.js b/indicator/defaultMenu.js
+index 82801af..bc64eb7 100755
+--- a/indicator/defaultMenu.js
++++ b/indicator/defaultMenu.js
+@@ -9,6 +9,7 @@ import {
+ } from "../utils/ui.js";
+ import Settings from "../settings/settings.js";
+ import GlobalState from "../utils/globalState.js";
++import { layoutsForMonitor } from "../utils/monitorLayouts.js";
+ import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
+ import LayoutButton from "./layoutButton.js";
+ import { logger } from "../utils/logger.js";
+@@ -341,7 +342,7 @@ class DefaultMenu {
+       const selectedId = monitor.index < ws_selected_layouts.length ? ws_selected_layouts[monitor.index] : GlobalState.get().layouts[0].id;
+       const row = new LayoutsRow(
+         this._container,
+-        layouts,
++        layoutsForMonitor(monitor.index, layouts),
+         selectedId,
+         monitors.length > 1,
+         monitor
+@@ -357,6 +358,7 @@ class DefaultMenu {
+       );
+       return row;
+     });
++    this._computeMonitorsDetails();
+   }
+
+   destroy() {
+diff --git b/utils/monitorLayouts.js b/utils/monitorLayouts.js
+new file mode 100644
+index 0000000..8f59592
+--- /dev/null
++++ b/utils/monitorLayouts.js
+@@ -0,0 +1,27 @@
++import { GLib, Gio } from "../gi/ext.js";
++
++// Layouts to offer on a monitor, per ~/.config/tiling-shell/monitors.json:
++// {"rules": [{"builtin": true, "layouts": ["id"]}, {"vendor": "SAM", "product": "...", "layouts": ["id"]}]}
++// The first matching rule applies; no match, no "layouts" list, or an empty result shows all.
++export function layoutsForMonitor(monitorIndex, layouts) {
++  try {
++    const path = `${GLib.get_user_config_dir()}/tiling-shell/monitors.json`;
++    const [ok, bytes] = Gio.File.new_for_path(path).load_contents(null);
++    if (!ok) return layouts;
++    const rules = JSON.parse(new TextDecoder().decode(bytes)).rules ?? [];
++    const lm = global.backend
++      .get_monitor_manager()
++      .get_logical_monitors()
++      .find((l) => l.get_number() === monitorIndex);
++    const mon = lm?.get_monitors()[0];
++    if (!mon) return layouts;
++    const rule = rules.find((r) =>
++      r.builtin ? mon.is_builtin() : r.vendor === mon.get_vendor() && r.product === mon.get_product()
++    );
++    if (!Array.isArray(rule?.layouts)) return layouts;
++    const filtered = layouts.filter((l) => rule.layouts.includes(l.id));
++    return filtered.length > 0 ? filtered : layouts;
++  } catch (e) {
++    return layouts;
++  }
++}
