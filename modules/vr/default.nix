@@ -1,6 +1,5 @@
-# WiVRn streams every VR app to the Quest. Started on demand
-# (`systemctl --user start wivrn`), it is the OpenXR runtime while it runs and
-# points OpenVR games at xrizer, so start it before the game.
+# WiVRn (`systemctl --user start wivrn`) becomes the OpenXR runtime, and points
+# OpenVR games at xrizer, once the Quest connects: connect before the game.
 {lib, ...}: {
   imports = [
     ./wivrn.nix

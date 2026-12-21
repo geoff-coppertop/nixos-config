@@ -14,9 +14,7 @@ Gaming and sim desktop: Ryzen 5800X3D, 64 GB RAM, RTX 4080 Super, 1 TB + 2 TB NV
 
 ## Hardware Notes
 
-- **GPU:** NVIDIA open kernel modules (`hardware.nvidia.open = true`) — the
-  recommended path for Ada. 32-bit GL for Proton comes from
-  `custom.gaming.enable`.
+- **GPU:** NVIDIA open kernel modules (`hardware.nvidia.open = true`) — the recommended path for Ada. 32-bit GL for Proton comes from `custom.gaming.enable`.
 - **Disks:** disk 1 (1 TB) is NixOS root/home (LUKS → LVM → 16 GB swap + btrfs `@`/`@home`); disk 2 (2 TB) is the game library at `/games` (LUKS → btrfs). Both share the install passphrase. No hibernation, so no resume device.
 
 ## Provisioning
@@ -29,8 +27,7 @@ Secrets are enrolled, rekeyed, and enabled, and the SSH login and host keys are 
 
 ### 2. TPM auto-unlock and Secure Boot
 
-Confirm the board exposes a TPM2 (fTPM in BIOS), then enrol **both** LUKS
-devices — same command as enterprise-d, once per disk:
+Confirm the board exposes a TPM2 (fTPM in BIOS), then enrol **both** LUKS devices — same command as enterprise-d, once per disk:
 
 ```bash
 sudo systemd-cryptenroll /dev/disk/by-partlabel/disk-main-root   --tpm2-device=auto --tpm2-pcrs=0,1,3,7
@@ -133,4 +130,6 @@ Streams go to an HDMI dummy plug, which `monitors.nix` keeps disabled outside st
 
 ## Known Gotchas
 
+- **House of the Dying Sun** needs the Steam launch option `TZ=America/Regina %command%`: its Unity 5.4 runtime renders black (`Can't get timezone name` in its `output_log.txt`) on `America/Edmonton`, which Proton's Wine cannot map since Alberta moved to permanent UTC−6 on 2026-11-01. Regina is UTC−6 year-round, so local time stays right.
+- **The 32-bit WiVRn client (`wivrn32` in `modules/vr/wivrn.nix`) drops `android-tools` from `buildInputs`:** nixpkgs keeps it even with `clientLibOnly`, where only the dashboard's `adb` would use it, and `pkgsi686Linux.android-tools` fails to build (bundled BoringSSL: "x86 assembly requires SSE2"). Drop the override once nixpkgs makes it conditional.
 - **STAR WARS Galactic Racer** needs the Steam launch option `VKD3D_CONFIG=no_descriptor_heap %command%`: with vkd3d-proton's default descriptor heap, NVIDIA 620 drivers fault (Xid 13 `SKEDCHECK23_CONSTANT_BUFFER_SIZE`) once shaders finish compiling ([Proton#10228](https://github.com/ValveSoftware/Proton/issues/10228)).
