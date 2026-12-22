@@ -20,6 +20,7 @@
     ./shell.nix
     ./drawio.nix
     ./kicad.nix
+    ./expresslrs-configurator.nix
     ./orca-slicer.nix
     ./bambu-studio.nix
     ./onlyoffice.nix
