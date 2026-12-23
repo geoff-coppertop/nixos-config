@@ -10,9 +10,7 @@
 # Giving this derivation the stock package's name keeps both store paths
 # the same length, so the stock path can be byte-substituted for this one's
 # $out everywhere -- including inside the compiled binary, which bakes in
-# its resources-directory path at compile time (SLIC3R_FHS=ON). A plain
-# `cp -r` alone leaves that baked-in path pointing at the unpatched
-# printer.cer.
+# its resources-directory path at compile time (SLIC3R_FHS=ON).
 #
 # printer.cer ships with no trailing newline; without adding one first, the
 # appended block merges into an unparseable line for OpenSSL's PEM parser.
@@ -38,6 +36,8 @@
 in
   pkgs.runCommand package.name {
     nativeBuildInputs = [pkgs.makeWrapper];
+    # Marker read by modules/bambu-slicer.nix.
+    passthru.bambuSlicer = true;
   } ''
     cp -r ${package} $out
     chmod -R u+w $out

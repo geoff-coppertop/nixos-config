@@ -78,7 +78,7 @@ Boot themes are host-specific, so each host's README documents its own ([enterpr
 
 ## Bambu Lab Printer Discovery (SSDP)
 
-`custom.bambuSlicer.enable` (`modules/bambu-slicer.nix`) opens inbound UDP 2021 on the discovering host — what OrcaSlicer/Bambu Studio use to find Bambu Lab printers via SSDP, Bambuddy's virtual printer on `reliant` included. Confirmed against [ClusterM/open-bamboo-networking#89](https://github.com/ClusterM/open-bamboo-networking/issues/89) and the Bambu Lab wiki's port table.
+`custom.bambuSlicer.enable` (`modules/bambu-slicer.nix`) opens inbound UDP 2021 on the discovering host — what OrcaSlicer/Bambu Studio use to find Bambu Lab printers via SSDP, Bambuddy's virtual printer on `reliant` included. It defaults on when a home-manager user installs a slicer built by `lib/trust-printer-ca.nix`; set it `false` to opt out. Confirmed against [ClusterM/open-bamboo-networking#89](https://github.com/ClusterM/open-bamboo-networking/issues/89) and the Bambu Lab wiki's port table.
 
 ## USB Debug Probes (udev)
 

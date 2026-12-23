@@ -291,7 +291,7 @@ says what an option does, the host README says what it binds there.
 | `custom.cli.shell` | Selects which shell the user CLI modules activate |
 | `custom.gaming.enable` | Steam |
 | `custom.vr.enable` | VR streaming via WiVRn, with xrizer for OpenVR games |
-| `custom.bambuSlicer.enable` | Inbound UDP 2021 for OrcaSlicer/Bambu Studio SSDP printer discovery — see [docs/workstation.md](workstation.md#bambu-lab-printer-discovery-ssdp) |
+| `custom.bambuSlicer.enable` | Inbound UDP 2021 for OrcaSlicer/Bambu Studio SSDP printer discovery; defaults on when a home-manager user installs a `lib/trust-printer-ca.nix` slicer — see [docs/workstation.md](workstation.md#bambu-lab-printer-discovery-ssdp) |
 | `custom.ai.claude.enable` / `custom.ai.copilot.enable` | Claude / GitHub Copilot integration in VS Code |
 | `custom.debugProbes.enable` | udev rules for USB JTAG/SWD probes — see [docs/workstation.md](workstation.md#usb-debug-probes-udev) |
 | `custom.binCompat.enable` | Symlinks `/bin/bash` for tools whose shebang expects it |
