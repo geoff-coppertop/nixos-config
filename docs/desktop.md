@@ -46,6 +46,7 @@ appear only for users who choose them.
 | `users/thomasga/bambu-studio.nix` | Bambu Studio, the 3D-print slicer GUI, from nixpkgs |
 | `users/thomasga/kicad.nix` | KiCad, the EDA suite, from nixpkgs |
 | `users/thomasga/onlyoffice.nix` | ONLYOFFICE Desktop Editors, default for OOXML/legacy MS/ODF files |
+| `users/thomasga/tiling-shell-{layouts,monitors}.nix` | Tiling Shell layout data and a user service that picks each monitor's layout from `~/.config/tiling-shell/monitors.json`; hosts supply the layouts and rules in `hosts/<host>/home/tiling-shell.nix` |
 
 ## Theme, Background, And Desktop Preferences
 
@@ -65,9 +66,7 @@ the home-manager build.
 For `thomasga` the concrete setup is:
 
 - Source asset: `users/thomasga/files/wallpapers/space-shuttle.jxl`
-- Conversion (DE-neutral): `users/thomasga/desktop-common.nix`
 - GNOME settings: `users/thomasga/gnome.nix`
-- Resulting linked wallpaper: `~/Pictures/Wallpapers/space-shuttle.png`
 
 `users/thomasga/desktop-common.nix` converts the checked-in Fedora `.jxl` source
 to `.png` with `pkgs.libjxl` and links it to a stable path so any desktop
