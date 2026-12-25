@@ -117,9 +117,9 @@ VoiceAttack's own PTT is bound to the same physical button inside VoiceAttack.
 
 ## Apple TV streaming
 
-`custom.gameStreaming.enable` (`modules/game-streaming.nix`) runs nixpkgs' `services.sunshine` with KMS capture, and `thomasga` is in `uinput` for virtual input. Pair from the Apple TV's Moonlight app with "Add Host Manually", then enter its PIN in Sunshine's web UI: the "Sunshine" app-grid icon opens it.
+`custom.gameStreaming.enable` (`modules/game-streaming.nix`) runs nixpkgs' `services.sunshine` with GNOME portal capture (it asks for screen-sharing permission once), and `thomasga` is in `uinput` for virtual input. Pair from the Apple TV's Moonlight app with "Add Host Manually", then enter its PIN in Sunshine's web UI: the "Sunshine" app-grid icon opens it.
 
-Streams go to an HDMI dummy plug, which `monitors.nix` keeps disabled outside streams. `stream-display.nix` enables it as the primary display at the client's resolution, so the LG and Samsung are never touched and the KVM doesn't matter. Quitting the app in Moonlight disables it again; after a Sunshine crash, run `stream-display stop`.
+Streams show the Samsung, switched to the client's resolution as primary with the LG unchanged beside it, or the LG turned landscape when the KVM has the Samsung; `stream-display.nix` keeps Big Picture full-screen on it, and quitting the app in Moonlight restores the desk. The portal grant names its monitors, so the first stream in each KVM state asks for screen sharing on the desk. A KVM switch mid-stream drops the stream. After a Sunshine crash, run `stream-display stop`.
 
 ## Known Gotchas
 
@@ -128,3 +128,4 @@ Streams go to an HDMI dummy plug, which `monitors.nix` keeps disabled outside st
 - **The 32-bit WiVRn client (`wivrn32` in `modules/vr/wivrn.nix`) drops `android-tools` from `buildInputs`:** nixpkgs keeps it even with `clientLibOnly`, where only the dashboard's `adb` would use it, and `pkgsi686Linux.android-tools` fails to build (bundled BoringSSL: "x86 assembly requires SSE2"). Drop the override once nixpkgs makes it conditional.
 - **STAR WARS Galactic Racer** needs the Steam launch option `VKD3D_CONFIG=no_descriptor_heap %command%`: with vkd3d-proton's default descriptor heap, NVIDIA 620 drivers fault (Xid 13 `SKEDCHECK23_CONSTANT_BUFFER_SIZE`) once shaders finish compiling ([Proton#10228](https://github.com/ValveSoftware/Proton/issues/10228)).
 - **Bambu Studio and OrcaSlicer run under Mesa zink on this host** (`zink` in `lib/trust-printer-ca.nix`, set by `users/thomasga/{bambu-studio,orca-slicer}.nix` for NVIDIA hosts): Bambu Studio's Prepare-tab 3D canvas renders solid grey on NVIDIA's GL driver, native Wayland or X11 ([BambuStudio#4669](https://github.com/bambulab/BambuStudio/issues/4669)), and OrcaSlicer's WebKit setup screen flashes.
+- **Sunshine is built from an upstream master commit** (`pkgs/sunshine.nix`), not nixpkgs' v2026.914: that release's portal capture hangs every stream with a saved grant ([Sunshine#5750](https://github.com/LizardByte/Sunshine/issues/5750)) and repeats frames on NVIDIA ([#6228](https://github.com/LizardByte/Sunshine/pull/6228)). It is also built with `cudaSupport`: nixpkgs builds it without, so NVENC fails ("Cannot load libcuda.so.1") and Sunshine falls back to Vulkan encoding. Drop the master pin, not `cudaSupport`, once nixpkgs ships a newer release.

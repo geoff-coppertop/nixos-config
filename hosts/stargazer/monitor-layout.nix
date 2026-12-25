@@ -2,16 +2,6 @@
 # stream-display.nix (Sunshine's restore). The Samsung sits behind a KVM, so
 # either monitor can be the only one connected.
 {
-  # HDMI dummy plug: a display only Sunshine streams, disabled otherwise.
-  # mutter names it HDMI-1; KMS (Sunshine's capture) names it HDMI-A-1.
-  dummy = {
-    connector = "HDMI-1";
-    kmsConnector = "HDMI-A-1";
-    vendor = "XMD";
-    product = "Mi TV";
-    serial = "0x00000000";
-  };
-
   lg = {
     connector = "DP-1";
     vendor = "GSM";
