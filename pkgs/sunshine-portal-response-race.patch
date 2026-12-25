@@ -1,0 +1,139 @@
+diff --git a/src/platform/linux/portalgrab.cpp b/src/platform/linux/portalgrab.cpp
+index 8e8c25d3..fc332f71 100644
+--- a/src/platform/linux/portalgrab.cpp
++++ b/src/platform/linux/portalgrab.cpp
+@@ -111,6 +111,13 @@ namespace portal {
+     GMainLoop *loop;  ///< GLib main loop waiting for a portal response signal.
+     GVariant *response;  ///< DBus response payload returned by the portal.
+     guint subscription_id;  ///< Subscription ID.
++    GDBusConnection *conn;  ///< Connection the subscription is on.
++
++    ~dbus_response_t() {
++      if (subscription_id != 0) {
++        g_dbus_connection_signal_unsubscribe(conn, subscription_id);
++      }
++    }
+   };
+ 
+   /**
+@@ -231,7 +238,10 @@ namespace portal {
+      * @return 0 when a portal session is ready; nonzero when D-Bus or portal setup fails.
+      */
+     int connect_to_portal() {
+-      g_autoptr(GMainLoop) loop = g_main_loop_new(nullptr, FALSE);
++      // A private context: a stream runs off the main thread, where Response
++      // callbacks queued on the global default context were never dispatched.
++      g_autoptr(GMainContext) context = g_main_context_new();
++      g_autoptr(GMainLoop) loop = g_main_loop_new(context, FALSE);
+       g_autofree gchar *session_path = nullptr;
+       g_autofree gchar *session_token = nullptr;
+       create_session_path(conn, nullptr, &session_token);
+@@ -356,7 +366,10 @@ namespace portal {
+ 
+       dbus_response_t response {};
+       g_autofree gchar *request_token = nullptr;
+-      create_request_path(conn, nullptr, &request_token);
++      g_autofree gchar *expected_request_path = nullptr;
++      create_request_path(conn, &expected_request_path, &request_token);
++      // Subscribe before the call: with a restore token the portal can answer before it returns.
++      dbus_response_init(&response, loop, conn, expected_request_path);
+ 
+       GVariantBuilder builder;
+       g_variant_builder_init(&builder, G_VARIANT_TYPE("(a{sv})"));
+@@ -375,7 +388,9 @@ namespace portal {
+ 
+       const gchar *request_path = nullptr;
+       g_variant_get(reply, "(o)", &request_path);
+-      dbus_response_init(&response, loop, conn, request_path);
++      if (g_strcmp0(request_path, expected_request_path) != 0) {
++        dbus_response_init(&response, loop, conn, request_path);
++      }
+ 
+       g_autoptr(GVariant) create_response = dbus_response_wait(&response);
+ 
+@@ -417,7 +432,10 @@ namespace portal {
+     int select_remote_desktop_devices(GMainLoop *loop, const gchar *session_path) {
+       dbus_response_t response {};
+       g_autofree gchar *request_token = nullptr;
+-      create_request_path(conn, nullptr, &request_token);
++      g_autofree gchar *expected_request_path = nullptr;
++      create_request_path(conn, &expected_request_path, &request_token);
++      // Subscribe before the call: with a restore token the portal can answer before it returns.
++      dbus_response_init(&response, loop, conn, expected_request_path);
+ 
+       GVariantBuilder builder;
+       g_variant_builder_init(&builder, G_VARIANT_TYPE("(oa{sv})"));
+@@ -441,7 +459,9 @@ namespace portal {
+ 
+       const gchar *request_path = nullptr;
+       g_variant_get(reply, "(o)", &request_path);
+-      dbus_response_init(&response, loop, conn, request_path);
++      if (g_strcmp0(request_path, expected_request_path) != 0) {
++        dbus_response_init(&response, loop, conn, request_path);
++      }
+ 
+       g_autoptr(GVariant) devices_response = dbus_response_wait(&response);
+ 
+@@ -465,7 +485,10 @@ namespace portal {
+     int select_screencast_sources(GMainLoop *loop, const gchar *session_path, bool persist) {
+       dbus_response_t response {};
+       g_autofree gchar *request_token = nullptr;
+-      create_request_path(conn, nullptr, &request_token);
++      g_autofree gchar *expected_request_path = nullptr;
++      create_request_path(conn, &expected_request_path, &request_token);
++      // Subscribe before the call: with a restore token the portal can answer before it returns.
++      dbus_response_init(&response, loop, conn, expected_request_path);
+ 
+       GVariantBuilder builder;
+       g_variant_builder_init(&builder, G_VARIANT_TYPE("(oa{sv})"));
+@@ -492,7 +515,9 @@ namespace portal {
+ 
+       const gchar *request_path = nullptr;
+       g_variant_get(reply, "(o)", &request_path);
+-      dbus_response_init(&response, loop, conn, request_path);
++      if (g_strcmp0(request_path, expected_request_path) != 0) {
++        dbus_response_init(&response, loop, conn, request_path);
++      }
+ 
+       g_autoptr(GVariant) sources_response = dbus_response_wait(&response);
+ 
+@@ -519,7 +544,10 @@ namespace portal {
+ 
+       dbus_response_t response {};
+       g_autofree gchar *request_token = nullptr;
+-      create_request_path(conn, nullptr, &request_token);
++      g_autofree gchar *expected_request_path = nullptr;
++      create_request_path(conn, &expected_request_path, &request_token);
++      // Subscribe before the call: with a restore token the portal can answer before it returns.
++      dbus_response_init(&response, loop, conn, expected_request_path);
+ 
+       GVariantBuilder builder;
+       g_variant_builder_init(&builder, G_VARIANT_TYPE("(osa{sv})"));
+@@ -538,7 +566,9 @@ namespace portal {
+ 
+       const gchar *request_path = nullptr;
+       g_variant_get(reply, "(o)", &request_path);
+-      dbus_response_init(&response, loop, conn, request_path);
++      if (g_strcmp0(request_path, expected_request_path) != 0) {
++        dbus_response_init(&response, loop, conn, request_path);
++      }
+ 
+       g_autoptr(GVariant) start_response = dbus_response_wait(&response);
+ 
+@@ -691,8 +721,16 @@ namespace portal {
+     }
+ 
+     static void dbus_response_init(struct dbus_response_t *response, GMainLoop *loop, GDBusConnection *conn, const char *request_path) {
++      if (response->subscription_id != 0) {
++        g_dbus_connection_signal_unsubscribe(response->conn, response->subscription_id);
++      }
+       response->loop = loop;
++      response->conn = conn;
++      // GDBus delivers the callback to the thread-default context at subscribe time.
++      GMainContext *context = g_main_loop_get_context(loop);
++      g_main_context_push_thread_default(context);
+       response->subscription_id = g_dbus_connection_signal_subscribe(conn, PORTAL_NAME, REQUEST_IFACE, "Response", request_path, nullptr, G_DBUS_SIGNAL_FLAGS_NONE, on_response_received_cb, response, nullptr);
++      g_main_context_pop_thread_default(context);
+     }
+ 
+     static GVariant *dbus_response_wait(struct dbus_response_t *response) {

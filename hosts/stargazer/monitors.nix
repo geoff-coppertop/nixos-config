@@ -1,5 +1,5 @@
 let
-  inherit (import ./monitor-layout.nix) dummy lg samsung;
+  inherit (import ./monitor-layout.nix) lg samsung;
 
   spec = m: ''
     <monitorspec>
@@ -35,20 +35,10 @@ let
     </logicalmonitor>
   '';
 
-  # Each layout twice: as is, and with the dummy plug connected but disabled,
-  # so windows never land on it. mutter keys layouts by the set of connected
-  # monitors, and thomasga's own file has no layouts that include the dummy.
   configurations = monitors: ''
     <configuration>
       <layoutmode>logical</layoutmode>
       ${monitors}
-    </configuration>
-    <configuration>
-      <layoutmode>logical</layoutmode>
-      ${monitors}
-      <disabled>
-        ${spec dummy}
-      </disabled>
     </configuration>
   '';
 in {
