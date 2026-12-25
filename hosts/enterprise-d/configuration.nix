@@ -22,7 +22,6 @@ in {
     wifi.enable = true;
     gaming.enable = true;
     debugProbes.enable = true;
-    bambuSlicer.enable = true;
 
     networkDrives = {
       enable = true;

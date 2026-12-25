@@ -190,16 +190,14 @@ onward (same as `enterprise-d`/`excelsior`).
 
 ## Bambuddy (3D Printing)
 
-`custom.bambuddy` runs Bambuddy natively (`pkgs/bambuddy.nix` — the upstream
-image is not used; see the header comment there for why) plus the OrcaSlicer
-slicing sidecar as a podman container. Host-specific notes:
+`custom.bambuddy` runs Bambuddy natively (`pkgs/bambuddy.nix` — the upstream image is not used; see the header comment there for why) plus the OrcaSlicer slicing sidecar as a podman container. Host-specific notes:
 
 - Reached at `bambuddy.coppertop.ca` through Traefik; the app itself binds `127.0.0.1:8000` only, same posture as every other service here.
 - **Each printer needs LAN Only Mode + Developer Mode** (Settings → Network → LAN Only Mode, then Developer Mode — it only appears after). Note the Access Code, IP, and serial for the first-run wizard; without Developer Mode the printer is read-only monitoring at best. Also enable **"Store sent files on external storage"** in the slicer, or Bambuddy has no 3MF to archive.
 - The slicing sidecar listens on `127.0.0.1:3003`, called only by Bambuddy on this host — no Traefik route, no firewall opening. Its image is **linux/amd64 only** upstream (no ARM64 build, no CLI source), fine here but not on an ARM host. `SLICER_API_URL` comes from the module — nothing to enter in Settings → Slicer.
 - **Printers and the virtual printer are configured in Bambuddy's own UI** — no seeding mechanism here. Set its Bind IP to `192.168.20.31`, queue mode, targeting the P2S (inherits that printer's access code — nothing reaches `secrets/`).
-- Data (SQLite database, 3MF/print archive) lives in `/var/lib/bambuddy`,
-  owned by a fixed `bambuddy` system user. Logs are in `/var/log/bambuddy`.
+- **Slicers on other subnets can't auto-discover the virtual printer** — its SSDP NOTIFY goes only to `255.255.255.255` (`ssdp_server.py`), which doesn't leave `192.168.20.0/24`, so a slicer on e.g. stargazer's `192.168.1.0/24` never sees it even with `custom.bambuSlicer.enable` (UDP 2021) open, and Bambuddy's SSDP proxy (`remote_interface_ip`) would need reliant to have an address on the slicer's subnet. Add it in the slicer by IP instead: `192.168.20.31`, the target printer's (P2S) access code, and the virtual printer's serial if asked — unicast routes fine and the virtual-printer firewall rules accept any source.
+- Data (SQLite database, 3MF/print archive) lives in `/var/lib/bambuddy`, owned by a fixed `bambuddy` system user. Logs are in `/var/log/bambuddy`.
 - In Home Assistant via [docs/smart-home.md § Bambuddy](../../docs/smart-home.md#bambuddy).
 
 ## Machine Files
