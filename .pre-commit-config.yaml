@@ -4,9 +4,9 @@ repos:
     hooks:
       - id: check-merge-conflict
       - id: end-of-file-fixer
-        exclude: ^secrets/
+        exclude: ^secrets/|\.patch$
       - id: trailing-whitespace
-        exclude: ^secrets/
+        exclude: ^secrets/|\.patch$
 
   - repo: local
     hooks:

@@ -1,11 +1,12 @@
 {pkgs, ...}: let
-  inherit (import ./monitor-layout.nix) dummy lg samsung;
+  inherit (import ./monitor-layout.nix) lg samsung;
   mode = m: "${toString m.width}x${toString m.height}@${m.rate}";
 
   # Sunshine runs `start` before a stream and `stop` when the client quits the
-  # app (not on a mere disconnect). Streams go to the dummy plug only; the LG
-  # and Samsung keep their saved layout throughout. gdctl changes are
-  # temporary, so a logout also disables the dummy again.
+  # app (not on a mere disconnect). A stream shows the Samsung, or the LG when
+  # the KVM has the Samsung, switched to a 16:9 mode near the client's: the
+  # LG turns landscape for it. gdctl changes are temporary, so a logout also
+  # restores the desk.
   streamDisplay = pkgs.writeShellApplication {
     name = "stream-display";
     runtimeInputs = [pkgs.mutter];
@@ -14,56 +15,42 @@
         grep -qx connected /sys/class/drm/card*-"$1"/status 2>/dev/null
       }
 
-      # The saved desk layout for whichever monitors the KVM left connected;
-      # $1 is "--primary" to give the desk the primary monitor, or empty.
+      # The saved desk layout for whichever monitors the KVM left connected.
       desk=()
-      last=""
       desk_layout() {
         if connected ${samsung.connector} && connected ${lg.connector}; then
-          desk=(-L -M ${samsung.connector} --mode ${mode samsung} ''${1:+"$1"} --x ${toString samsung.x} --y ${toString samsung.y}
+          desk=(-L -M ${samsung.connector} --mode ${mode samsung} --primary --x ${toString samsung.x} --y ${toString samsung.y}
             -L -M ${lg.connector} --mode ${mode lg} --x ${toString lg.x} --y ${toString lg.y})
-          last=${lg.connector}
         elif connected ${samsung.connector}; then
-          desk=(-L -M ${samsung.connector} --mode ${mode samsung} ''${1:+"$1"})
-          last=${samsung.connector}
+          desk=(-L -M ${samsung.connector} --mode ${mode samsung} --primary)
         else
-          desk=(-L -M ${lg.connector} --mode ${mode lg} ''${1:+"$1"})
-          last=${lg.connector}
+          desk=(-L -M ${lg.connector} --mode ${mode lg} --primary)
         fi
       }
 
       case "''${1:-}" in
         start)
-          if ! connected ${dummy.kmsConnector}; then
-            echo "stream-display: the HDMI dummy plug is not connected" >&2
-            exit 1
-          fi
-          # The dummy's modes: 4K only at 30 Hz, 1440p at 60, 1080p up to 120.
+          # Both monitors offer 1080p and 1440p (the LG as portrait modes),
+          # at 60 or 120 Hz; neither does 4K.
           height=''${SUNSHINE_CLIENT_HEIGHT:-1080}
           fps=''${SUNSHINE_CLIENT_FPS:-60}
-          if [ "$height" -ge 2160 ] && [ "$fps" -le 30 ]; then
-            res=3840x2160@29.970
-          elif [ "$height" -ge 1440 ]; then
-            res=2560x1440@59.951
-          elif [ "$fps" -gt 60 ]; then
-            res=1920x1080@119.879
+          if [ "$height" -ge 1440 ]; then
+            w=2560 h=1440 hz60=59.951 hz120=119.998
           else
-            res=1920x1080@60.000
+            w=1920 h=1080 hz60=60.000 hz120=119.879
           fi
-          desk_layout ""
-          # Primary, so Big Picture and new windows open on the streamed display.
-          gdctl set "''${desk[@]}" -L -M ${dummy.connector} --mode "$res" --primary --right-of "$last"
-          # Sunshine lists KMS outputs as soon as this returns, and only lists
-          # an output once it is scanning out a frame; until then it falls
-          # back to the LG. Wait for the connector, then for a first frame.
-          for _ in $(seq 50); do
-            grep -qx enabled /sys/class/drm/card*-${dummy.kmsConnector}/enabled && break
-            sleep 0.1
-          done
-          sleep 1
+          hz=$hz60
+          if [ "$fps" -gt 60 ]; then hz=$hz120; fi
+          if connected ${samsung.connector}; then
+            stream=(-L -M ${samsung.connector} --mode "''${w}x''${h}@$hz" --primary)
+            connected ${lg.connector} && stream+=(-L -M ${lg.connector} --mode ${mode lg} --right-of ${samsung.connector})
+          else
+            stream=(-L -M ${lg.connector} --mode "''${h}x''${w}@$hz" --transform 90 --primary)
+          fi
+          gdctl set "''${stream[@]}"
           ;;
         stop)
-          desk_layout --primary
+          desk_layout
           gdctl set "''${desk[@]}"
           ;;
         *)
@@ -77,7 +64,8 @@ in {
   environment.systemPackages = [streamDisplay];
 
   services.sunshine.settings = {
-    output_name = dummy.kmsConnector;
+    # Without the Samsung, Sunshine falls back to the first monitor: the LG.
+    output_name = samsung.connector;
     global_prep_cmd = builtins.toJSON [
       {
         do = "${streamDisplay}/bin/stream-display start";
