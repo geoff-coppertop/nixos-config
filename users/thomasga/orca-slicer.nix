@@ -1,7 +1,18 @@
-{pkgs, ...}: let
+{
+  pkgs,
+  osConfig ? null,
+  ...
+}: let
   # Trusts reliant's Bambuddy virtual-printer CA in OrcaSlicer's slicer
-  # network plugin — see pkgs/orca-slicer.nix.
-  orca-slicer = import ../../pkgs/orca-slicer.nix {inherit pkgs;};
+  # network plugin — see pkgs/orca-slicer.nix. Zink on NVIDIA hosts, as in
+  # bambu-studio.nix; false for standalone homeConfigurations.
+  orca-slicer = import ../../pkgs/orca-slicer.nix {
+    inherit pkgs;
+    zink =
+      osConfig
+      != null
+      && builtins.elem "nvidia" (osConfig.services.xserver.videoDrivers or []);
+  };
 in {
   home.packages = [orca-slicer];
 
