@@ -22,7 +22,19 @@
   certPath,
   caFile,
   binName,
+  zink ? false,
 }: let
+  inherit (pkgs) lib;
+
+  # Mesa zink on the NVIDIA GL driver: Bambu Studio's Prepare canvas renders
+  # solid grey (BambuStudio issue #4669); OrcaSlicer's WebKit setup screen flashes.
+  zinkFlags = lib.concatMapStrings (flag: " \\\n      --set ${flag}") [
+    "__GLX_VENDOR_LIBRARY_NAME mesa"
+    "__EGL_VENDOR_LIBRARY_FILENAMES /run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json"
+    "MESA_LOADER_DRIVER_OVERRIDE zink"
+    "GALLIUM_DRIVER zink"
+  ];
+
   patchSelfReferences = pkgs.writeText "patch-self-references.py" ''
     import pathlib, sys
 
@@ -50,5 +62,5 @@ in
     wrapProgram $out/bin/${binName} \
       --set SSL_CERT_FILE ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt \
       --set GDK_BACKEND x11 \
-      --set GTK_THEME Adwaita:dark
+      --set GTK_THEME Adwaita:dark${lib.optionalString zink zinkFlags}
   ''

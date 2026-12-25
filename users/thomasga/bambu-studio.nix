@@ -1,10 +1,18 @@
 {
   lib,
   pkgs,
+  osConfig ? null,
   ...
 }: let
   # Trusts reliant's Bambuddy virtual-printer CA — see pkgs/bambu-studio.nix.
-  bambu-studio = import ../../pkgs/bambu-studio.nix {inherit pkgs;};
+  # Zink on NVIDIA hosts; false for standalone homeConfigurations (osConfig null).
+  bambu-studio = import ../../pkgs/bambu-studio.nix {
+    inherit pkgs;
+    zink =
+      osConfig
+      != null
+      && builtins.elem "nvidia" (osConfig.services.xserver.videoDrivers or []);
+  };
 in {
   home.packages = [bambu-studio];
 

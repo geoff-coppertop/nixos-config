@@ -124,6 +124,8 @@ nixpkgs' `orca-slicer` references its icon by theme name, not a path, and ships 
 
 `users/thomasga/bambu-studio.nix` pulls `pkgs.bambu-studio` from nixpkgs (via `pkgs/bambu-studio.nix`, same cert-trust override as OrcaSlicer — see § OrcaSlicer above) rather than the Flatpak this repo used before nixpkgs carried a native package. The same file seeds `~/.config/BambuStudio/BambuStudio.conf`'s `dark_color_mode` key on activation, since Bambu Studio ignores the XDG color-scheme portal `custom.appearance.darkMode` otherwise relies on — that file (JSON, unlike OrcaSlicer's `.ini`) doesn't exist until the app's first launch, so the seed only takes effect on the next `home-manager switch` after that.
 
+On hosts with the NVIDIA driver (`services.xserver.videoDrivers`), the wrapper also runs it under Mesa zink (`zink` argument of `lib/trust-printer-ca.nix`), since the Prepare-tab canvas renders solid grey on NVIDIA's GL. `users/thomasga/orca-slicer.nix` does the same for OrcaSlicer, whose WebKit setup screen flashes there.
+
 Separate from the BambuStudio *sidecar* on `reliant` (`custom.bambuddy.slicerSidecar.bambuStudio`): a headless CLI image for Bambuddy's server-side slicing, no GUI, no shared config with this desktop package.
 
 ## EasyEffects (Speaker And Headset EQ)
@@ -144,13 +146,7 @@ Presets switch live from the EasyEffects UI.
   process (SIGTRAP); no upstream issue is cited, just "until fixed upstream" —
   see `users/thomasga/vscode.nix:34`.
 - **Signal's `.desktop` entry launches with `--disable-gpu`.** Same amdgpu crash as VS Code above, worked around by overriding the upstream entry; no upstream issue cited — see `users/common/gui-apps.nix`.
-- **OrcaSlicer's `.desktop` entry is overridden to set `icon` to a store
-  path.** Upstream references its icon by theme name and ships no scalable
-  SVG; hicolor lookup by name doesn't resolve through the home-manager
-  profile, so the app grid shows a generic icon otherwise — see
-  `users/thomasga/orca-slicer.nix`.
-- **Bambu Studio has the same `.desktop` icon issue and fix as OrcaSlicer
-  above** — see `users/thomasga/bambu-studio.nix`.
+- **OrcaSlicer's and Bambu Studio's `.desktop` entries are overridden to set `icon` to a store path** (rationale in § OrcaSlicer above) — see `users/thomasga/orca-slicer.nix` and `users/thomasga/bambu-studio.nix`.
 - **`GDK_BACKEND=x11` (`lib/trust-printer-ca.nix`) doesn't cover the Device
   tab's printer-selector dropdown**, only the dialog it targets; collapse
   it to dismiss.
