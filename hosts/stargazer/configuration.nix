@@ -9,6 +9,7 @@ in {
     ./disko.nix
     ./secrets.nix
     ./monitors.nix
+    ./stream-apps.nix
     ./stream-display.nix
     ./wake-on-lan.nix
 

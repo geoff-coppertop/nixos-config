@@ -41,6 +41,8 @@
       ];
       systemPackages = with pkgs; [
         gnome-tweaks
+        # Tray icons: Steam and others keep running with no window when closed.
+        gnomeExtensions.appindicator
         gnomeExtensions.blur-my-shell
         gnomeExtensions.dash-to-dock
         gnomeExtensions.just-perfection
