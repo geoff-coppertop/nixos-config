@@ -119,7 +119,7 @@ VoiceAttack's own PTT is bound to the same physical button inside VoiceAttack.
 
 `custom.gameStreaming.enable` (`modules/game-streaming.nix`) runs nixpkgs' `services.sunshine` with GNOME portal capture (it asks for screen-sharing permission once), and `thomasga` is in `uinput` for virtual input. Pair from the Apple TV's Moonlight app with "Add Host Manually", then enter its PIN in Sunshine's web UI: the "Sunshine" app-grid icon opens it.
 
-Streams show the Samsung, switched to the client's resolution as primary with the LG unchanged beside it, or the LG turned landscape when the KVM has the Samsung; `stream-display.nix` keeps Big Picture full-screen on it, and quitting the app in Moonlight restores the desk. The portal grant names its monitors, so the first stream in each KVM state asks for screen sharing on the desk. A KVM switch mid-stream drops the stream. After a Sunshine crash, run `stream-display stop`.
+Streams show the Samsung, switched to the client's resolution as primary with the LG unchanged beside it, or the LG turned landscape when the KVM has the Samsung; `stream-display.nix` keeps Big Picture full-screen on it, and quitting the app in Moonlight restores the desk. The portal grant names its monitors, so the first stream in each KVM state asks for screen sharing on the desk. A KVM switch mid-stream drops the stream. After a Sunshine crash, run `stream-display stop`. Moonlight's apps are declared in `stream-apps.nix`, so Sunshine's web UI cannot edit them.
 
 ## Known Gotchas
 
