@@ -387,10 +387,7 @@ the `mkNixosSystem` registration — is
 [docs/provisioning.md § Step 1](provisioning.md#step-1--define-the-machine-in-the-repo),
 not here. This doc is reference, not a runbook.
 
-The current package/kernel baseline is set by the `nixpkgs` input in
-`flake.nix`. Changing it — including moving to a different branch — uses the
-same mechanism as a routine flake update; see
-[docs/operations.md § Monthly flake input update](operations.md#monthly-flake-input-update).
+The package/kernel baseline and how it updates: [docs/operations.md § Automatic updates](operations.md#automatic-updates).
 
 ## Known Gotchas
 

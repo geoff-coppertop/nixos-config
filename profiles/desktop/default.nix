@@ -9,5 +9,6 @@
     ./gnome.nix
     ./printing.nix
     ./tiling-shell.nix
+    ./update-notify.nix
   ];
 }
