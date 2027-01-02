@@ -172,35 +172,17 @@ fleet build:
 
 ### Automatic updates
 
-`profiles/common/base.nix` enables `system.autoUpgrade` for every host: it fetches
-`github:geoff-coppertop/nixos-config#<hostname>` weekly and stages the result as
-the next boot entry (`operation = boot`, `allowReboot = false`). Nothing reboots
-automatically; apply the staged generation at your convenience. Because it tracks
-the GitHub remote, only pushed commits are picked up.
+`profiles/common/base.nix` enables `system.autoUpgrade` for every host: weekly, it stages `github:geoff-coppertop/nixos-config#<hostname>` (`master`) as the next boot entry, never rebooting. On `custom.isLaptop` hosts it skips while on battery. Desktop hosts notify when any host has a staged update waiting ([docs/workstation.md](workstation.md
 
-On hosts with `custom.isLaptop = true` (currently `enterprise-d`) the upgrade
-also skips while on battery — the same `ConditionACPower` gating used for NAS
-backups.
+`.github/workflows/update-flake-lock-scheduled.yml` runs `nix flake update` every Saturday 09:37 UTC and opens or updates a PR from `automation/flake-lock-update`, so lockfile bumps are PR-gated and autoUpgrade only sees them once merged. The action's README requires Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" so the workflow token can open the PR; it grants nothing to anyone reviewing or merging, which stay manual. Whether a PAT makes that setting unnecessary is untested. PRs opened with the default `GITHUB_TOKEN` do not trigger `ci.yml`; add a `FLAKE_UPDATE_TOKEN` repo secret (fine-grained PAT scoped to this repo, `contents: write` and `pull-requests: write`) for CI to gate them. Without it, close and reopen the PR to run CI.
 
-Two opt-in modules add update mechanisms for specific hosts:
+An opt-in module adds a firmware update mechanism:
 
 | Module | Option | Enabled on | What it does |
 | --- | --- | --- | --- |
 | `modules/fwupd.nix` | `custom.fwupd.enable` | `enterprise-d` | fwupd daemon for LVFS firmware; apply with `fwupdmgr refresh && fwupdmgr update` |
 
-### Monthly flake input update
-
-```bash
-nix flake update
-sudo nixos-rebuild dry-activate --flake .#enterprise-d
-sudo nixos-rebuild switch --flake .#enterprise-d
-```
-
-The package and kernel baseline tracks whichever branch the `nixpkgs` input in
-`flake.nix` points at (`nixos-unstable` today). Moving to a more conservative or
-more aggressive baseline is the same mechanism: change the `nixpkgs` input's
-branch or revision, then run the three commands above — `nix flake update`
-picks up the new target, and the lock file records it.
+The package and kernel baseline is whichever branch the `nixpkgs` input in `flake.nix` points at (`nixos-unstable` today); change that branch to move the baseline.
 
 ### User environment updates (self-serve, no sudo)
 

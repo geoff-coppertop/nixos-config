@@ -14,6 +14,9 @@ This is machine capability, not personal preference — what the host *can do*, 
 | `profiles/desktop/printing.nix` | CUPS printing — DE-independent, always on |
 | `profiles/desktop/tiling-shell.nix` | Overlay patching `gnomeExtensions.tiling-shell` (monitor names, per-monitor layout lists) — see Known Gotchas |
 | `profiles/desktop/audio.nix` | pipewire with ALSA/Pulse compatibility and rtkit |
+| `profiles/desktop/update-notify.nix` | `update-notify` user timer (daily, and 3 minutes after login): one desktop notification naming every managed host with a staged update |
+
+`update-notify` marks a host pending when `readlink -f /run/current-system` differs from `readlink -f /nix/var/nix/profiles/system` (what `system.autoUpgrade` staged), locally and over `ssh -o BatchMode=yes -o ConnectTimeout=5` to every other host in `lib/ssh-hosts.nix`, authenticating with `~/.ssh/id_ed25519` (`users/thomasga/ssh-key.nix`). Unreachable hosts are listed on a second line only when something is pending; all-current sends nothing. A pending `excelsior` gets an advisory `(ARM job in progress)` from ARM's `/json?mode=joblist`; a failed check adds nothing.
 
 `modules/power.nix` (`custom.power`, set per host) is one half of the suspend/hibernate
 design; the other half is `hosts/<machine>/power.nix`. They are documented

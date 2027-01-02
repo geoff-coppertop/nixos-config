@@ -1,0 +1,46 @@
+name: Scheduled flake.lock update
+
+# Weekly `nix flake update` opened as a PR against master; hosts' autoUpgrade
+# only sees it once merged. See docs/operations.md § Automatic updates for the
+# FLAKE_UPDATE_TOKEN secret this needs for ci.yml to run on the PR.
+on:
+  schedule:
+    - cron: "37 9 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+
+      - name: update flake.lock
+        run: |
+          set -o pipefail
+          {
+            echo 'Automated weekly `nix flake update`.'
+            echo
+            echo '```'
+            nix flake update 2>&1 | tee /dev/stderr
+            echo '```'
+          } > "$RUNNER_TEMP/pr-body.md"
+
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.FLAKE_UPDATE_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: automation/flake-lock-update
+          delete-branch: true
+          add-paths: flake.lock
+          commit-message: "flake.lock: weekly update"
+          title: "flake.lock: weekly update"
+          body-path: ${{ runner.temp }}/pr-body.md
